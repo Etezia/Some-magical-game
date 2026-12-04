@@ -133,8 +133,10 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 7090505269528429810}
   <ItemType>k__BackingField: 0
   <HoldingPoint>k__BackingField: {fileID: 6827393390849973452}
+  wandData: {fileID: 11400000, guid: 4e3742523d8e169499d6426e707e3248, type: 2}
   projectileSpawnPoint: {fileID: 7853342432689228258}
   projectile: {fileID: 8868345204779668760, guid: d3c7ec8b7dc6a0749a359f58db128131, type: 3}
+  projectileLaunchForce: 25
 --- !u!114 &7090505269528429810
 MonoBehaviour:
   m_ObjectHideFlags: 0

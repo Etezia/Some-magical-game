@@ -160,7 +160,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Switch Pause",
+                    "name": "Toggle Menu",
                     "type": "Button",
                     "id": "ca088121-f0dd-4c47-9da6-635fdcb8c7a3",
                     "expectedControlType": "",
@@ -408,7 +408,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Switch Pause",
+                    "action": "Toggle Menu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
