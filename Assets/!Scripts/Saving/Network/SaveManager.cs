@@ -17,10 +17,10 @@ public sealed class SaveManager : NetworkBehaviour
 
     public static SaveManager Instance { get; private set; }
 
-    public event Action OnSaveSucceeded;
-    public event Action<string> OnSaveFailed;
-    public event Action OnLoadSucceeded;
-    public event Action<string> OnLoadFailed;
+    public event Action SaveCompleted;
+    public event Action<string> SaveFailed;
+    public event Action LoadCompleted;
+    public event Action<string> LoadFailed;
 
     private void Awake()
     {
@@ -94,7 +94,7 @@ public sealed class SaveManager : NetworkBehaviour
             return;
         }
 
-        OnSaveSucceeded?.Invoke();
+        SaveCompleted?.Invoke();
     }
 
     public void LoadGame()
@@ -130,7 +130,7 @@ public sealed class SaveManager : NetworkBehaviour
                 player.RestoreFromSave(state);
         }
 
-        OnLoadSucceeded?.Invoke();
+        LoadCompleted?.Invoke();
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public sealed class SaveManager : NetworkBehaviour
     /// Возвращает false, если слот уже занят другим игроком: такой адаптер не сохраняется.
     /// savedState — сохранённое состояние слота или null, если его нет.
     /// </summary>
-    internal bool TryRegisterPlayer(PlayerSaveAdapter player, out PlayerSaveData savedState)
+    public bool TryRegisterPlayer(PlayerSaveAdapter player, out PlayerSaveData savedState)
     {
         savedState = null;
 
@@ -158,7 +158,7 @@ public sealed class SaveManager : NetworkBehaviour
     /// <summary>
     /// Вызывается адаптером в OnStopServer. Сохраняет финальное состояние слота в памяти.
     /// </summary>
-    internal void UnregisterPlayer(PlayerSaveAdapter player, PlayerSaveData finalState)
+    public void UnregisterPlayer(PlayerSaveAdapter player, PlayerSaveData finalState)
     {
         // Адаптер уже не владеет слотом (его место занял новый игрок).
         // Его снимок устарел, поэтому не записываем ничего.
@@ -188,12 +188,12 @@ public sealed class SaveManager : NetworkBehaviour
     private void ReportSaveFailure(string message)
     {
         Debug.LogError($"[SaveManager] {message}", this);
-        OnSaveFailed?.Invoke(message);
+        SaveFailed?.Invoke(message);
     }
 
     private void ReportLoadFailure(string message)
     {
         Debug.LogError($"[SaveManager] {message}", this);
-        OnLoadFailed?.Invoke(message);
+        LoadFailed?.Invoke(message);
     }
 }

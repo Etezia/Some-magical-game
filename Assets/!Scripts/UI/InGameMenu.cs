@@ -63,14 +63,22 @@ public sealed class InGameMenu : MonoBehaviour
             toggleAction.performed += OnTogglePerformed;
             toggleAction.Enable();
         }
+    }
 
-        if (SaveManager.Instance != null)
+    private void Start()
+    {
+        // Подписка здесь, а не в OnEnable: префаб игрока может включиться раньше,
+        // чем SaveManager сцены выставит Instance. К Start все Awake уже выполнены.
+        if (SaveManager.Instance == null)
         {
-            SaveManager.Instance.OnSaveSucceeded += OnSaveSucceeded;
-            SaveManager.Instance.OnSaveFailed += OnSaveFailed;
-            SaveManager.Instance.OnLoadSucceeded += OnLoadSucceeded;
-            SaveManager.Instance.OnLoadFailed += OnLoadFailed;
+            Debug.LogError("[InGameMenu] SaveManager не найден: статусы сохранения показываться не будут.", this);
+            return;
         }
+
+        SaveManager.Instance.SaveCompleted += SaveCompleted;
+        SaveManager.Instance.SaveFailed += SaveFailed;
+        SaveManager.Instance.LoadCompleted += LoadCompleted;
+        SaveManager.Instance.LoadFailed += LoadFailed;
     }
 
     private void OnDisable()
@@ -78,17 +86,21 @@ public sealed class InGameMenu : MonoBehaviour
         if (toggleAction != null)
             toggleAction.performed -= OnTogglePerformed;
 
-        if (SaveManager.Instance != null)
-        {
-            SaveManager.Instance.OnSaveSucceeded -= OnSaveSucceeded;
-            SaveManager.Instance.OnSaveFailed -= OnSaveFailed;
-            SaveManager.Instance.OnLoadSucceeded -= OnLoadSucceeded;
-            SaveManager.Instance.OnLoadFailed -= OnLoadFailed;
-        }
-
         // Если объект отключился при открытом меню, возвращаем ввод и курсор.
         if (isOpen)
             Close();
+    }
+
+    private void OnDestroy()
+    {
+        // Отписываемся, чтобы SaveManager не вызывал методы уничтоженного меню.
+        if (SaveManager.Instance == null)
+            return;
+
+        SaveManager.Instance.SaveCompleted -= SaveCompleted;
+        SaveManager.Instance.SaveFailed -= SaveFailed;
+        SaveManager.Instance.LoadCompleted -= LoadCompleted;
+        SaveManager.Instance.LoadFailed -= LoadFailed;
     }
 
     private void OnTogglePerformed(InputAction.CallbackContext context)
@@ -183,13 +195,13 @@ public sealed class InGameMenu : MonoBehaviour
         SaveManager.Instance.LoadGame();
     }
 
-    private void OnSaveSucceeded() => SetStatus("Сохранено.");
+    private void SaveCompleted() => SetStatus("Сохранено.");
 
-    private void OnSaveFailed(string message) => SetStatus(message);
+    private void SaveFailed(string message) => SetStatus(message);
 
-    private void OnLoadSucceeded() => SetStatus("Загружено.");
+    private void LoadCompleted() => SetStatus("Загружено.");
 
-    private void OnLoadFailed(string message) => SetStatus(message);
+    private void LoadFailed(string message) => SetStatus(message);
 
     private void SetStatus(string text)
     {

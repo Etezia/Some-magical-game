@@ -88,7 +88,7 @@ public sealed class PlayerSaveAdapter : NetworkBehaviour
     /// <summary>
     /// Восстановление уже подключённого игрока во время сессии.
     /// </summary>
-    internal void RestoreFromSave(PlayerSaveData state)
+    public void RestoreFromSave(PlayerSaveData state)
     {
         ApplyTransform(state.position, state.rotation);
 
