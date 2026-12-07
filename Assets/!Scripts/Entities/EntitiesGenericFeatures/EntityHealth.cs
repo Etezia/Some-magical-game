@@ -63,11 +63,4 @@ public class EntityHealth : NetworkBehaviour
 	{
 		CurrHealth += value;
 	}
-	private void Update()
-{
-    if (IsServer && Input.GetKeyDown(KeyCode.Space))
-    {
-        GetDamage(20);
-    }
-}
 }
