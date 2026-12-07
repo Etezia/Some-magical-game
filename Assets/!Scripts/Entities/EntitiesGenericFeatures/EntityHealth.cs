@@ -13,7 +13,11 @@ public class EntityHealth : NetworkBehaviour
 
 	public EntityType Type => healthData.EntityType;
 
+	public float MaxHealth => healthData.MaxHealth;
+    public float MaxArmor => healthData.MaxArmor;
+
 	public event Action EntityDestroyed;
+	public event Action<float, float> OnHealthChanged; 
 
 	public float CurrHealth
 	{
@@ -25,10 +29,21 @@ public class EntityHealth : NetworkBehaviour
 		get => currArmor.Value;
 		private set => currArmor.Value = Mathf.Clamp(value, 0, healthData.MaxArmor);
 	}
-
+	public override void OnStartClient()
+    {
+        if (IsOwner)
+        {
+            PlayerHUD.Instance.SetLocalPlayer(this);
+        }
+	}
 	private void Awake()
 	{
-		CurrHealth = healthData.MaxHealth;
+		CurrHealth = MaxHealth;
+		
+		currHealth.OnChange += (prev, next, asServer) => 
+    {
+        OnHealthChanged?.Invoke(next, MaxHealth);
+    };
 	}
 
 	[Server]
@@ -48,4 +63,11 @@ public class EntityHealth : NetworkBehaviour
 	{
 		CurrHealth += value;
 	}
+	private void Update()
+{
+    if (IsServer && Input.GetKeyDown(KeyCode.Space))
+    {
+        GetDamage(20);
+    }
+}
 }
