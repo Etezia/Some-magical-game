@@ -6,11 +6,14 @@ using static SteamAPIConstants;
 public class SteamBootstrap : MonoBehaviour
 {
     private static SteamBootstrap instance;
-	private bool isInitialized;
 	private SteamAPIWarningMessageHook_t steamAPIWarningMessageHook;
-	
-	private static SteamBootstrap Instance => instance ?? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>();
-	public static bool IsInitialized => Instance.isInitialized;
+
+	private bool isInitialized = false;
+	private static bool everInitialized = false;
+
+	private static SteamBootstrap Instance => 
+		instance == null && !everInitialized ? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>() : instance;
+	public static bool IsInitialized => Instance != null && Instance.isInitialized;
 
 	private void Awake()
 	{
@@ -22,12 +25,13 @@ public class SteamBootstrap : MonoBehaviour
 		
 		instance = this;
 
-		var isLaunchedCorrect = CheckIsLaunchCorrect();
-		var isInit = Initialize();
-
-		if (!isLaunchedCorrect || !isInit)
+		if (!CheckIsLaunchCorrect() || !Initialize())
+		{
+			Destroy(gameObject);
 			return;
+		}
 		
+		everInitialized = true;
 		DontDestroyOnLoad(gameObject);
 	}
 
@@ -100,6 +104,7 @@ public class SteamBootstrap : MonoBehaviour
 		catch (System.DllNotFoundException ex)
 		{
 			Debug.LogError("[Steamworks.NET] Could not load [lib]steam_api.dll/so/dylib. It's likely not in the correct location. Refer to the README for more details.\n" + ex, this);
+			return false;
 		}
 
 		if (!Packsize.Test())
