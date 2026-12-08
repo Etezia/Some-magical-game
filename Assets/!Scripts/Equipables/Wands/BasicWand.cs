@@ -18,12 +18,13 @@ public class BasicWand : Wand
 
 	public event Action ManaChanged;
 
-	private void Awake()
-	{
-		CurrMana = wandData.MaxMana;
-	}
+    public override void OnStartServer()
+    {
+        base.OnStartServer();
+        CurrMana = wandData.MaxMana;
+    }
 
-	public override void OnStartClient()
+    public override void OnStartClient()
 	{
 		base.OnStartClient();
 

@@ -11,7 +11,7 @@ public abstract class Wand : NetworkBehaviour, IWand
 
 	[SerializeField] protected WandData wandData;
 
-	protected readonly SyncVar<bool> isReadyToSpell;
+    protected readonly SyncVar<bool> isReadyToSpell = new();
 
     public abstract void CastMainSpell();
 }
