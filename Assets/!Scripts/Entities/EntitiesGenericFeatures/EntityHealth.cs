@@ -14,20 +14,14 @@ public class EntityHealth : NetworkBehaviour
 	public EntityType Type => healthData.EntityType;
 
 	public float MaxHealth => healthData.MaxHealth;
-    public float MaxArmor => healthData.MaxArmor;
 
 	public event Action EntityDestroyed;
-	public event Action<float, float> OnHealthChanged; 
+	public event Action<float> HealthChanged; 
 
 	public float CurrHealth
 	{
 		get => currHealth.Value;
 		private set => currHealth.Value = Mathf.Clamp(value, 0, healthData.MaxHealth);
-	}
-	public float CurrArmor
-	{
-		get => currArmor.Value;
-		private set => currArmor.Value = Mathf.Clamp(value, 0, healthData.MaxArmor);
 	}
 	public override void OnStartClient()
     {
@@ -42,7 +36,7 @@ public class EntityHealth : NetworkBehaviour
 		
 		currHealth.OnChange += (prev, next, asServer) => 
     {
-        OnHealthChanged?.Invoke(next, MaxHealth);
+        HealthChanged?.Invoke(next);
     };
 	}
 

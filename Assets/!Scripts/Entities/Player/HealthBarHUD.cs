@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,18 +18,19 @@ public class PlayerHUD : MonoBehaviour
     {
         if (localPlayerHealth != null)
         {
-            localPlayerHealth.OnHealthChanged -= UpdateHealthBar;
+            localPlayerHealth.HealthChanged -= OnHealthChanged;
         }
 
         localPlayerHealth = health;
-        localPlayerHealth.OnHealthChanged += UpdateHealthBar;
+        localPlayerHealth.HealthChanged += OnHealthChanged;
         
-        UpdateHealthBar(localPlayerHealth.CurrHealth, localPlayerHealth.MaxHealth);
+        OnHealthChanged(localPlayerHealth.CurrHealth);
     }
 
-    private void UpdateHealthBar(float current, float max)
+    private void OnHealthChanged(float current)
     {
-        if (healthFill != null && max > 0)
-            healthFill.fillAmount = current / max;
+        var maxHealth = localPlayerHealth.MaxHealth;
+        if (healthFill != null && maxHealth > 0)
+            healthFill.fillAmount = current / maxHealth;
     }
 }
