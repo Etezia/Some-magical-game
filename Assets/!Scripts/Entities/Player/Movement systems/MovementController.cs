@@ -58,20 +58,9 @@ public class MovementController : NetworkBehaviour
 		inputSystem.enabled = IsOwner;
 	}
 
-	private void OnEnable()
+	private void OnDestroy()
 	{
-		//moveAction?.Enable();
-		//runAction?.Enable();
-		//crouchAction?.Enable();
-		//jumpAction?.Enable();
-	}
-
-	private void OnDisable()
-	{
-		//moveAction?.Disable();
-		//runAction?.Disable();
-		//crouchAction?.Disable();
-		//jumpAction?.Disable();
+		UnsubscribeFromInputActions();
 	}
 
 	private void Update()
@@ -156,6 +145,31 @@ public class MovementController : NetworkBehaviour
 		jumpAction.performed += Jump;
 	}
 
+	private void UnsubscribeFromInputActions()
+	{
+		if (isHoldToRun)
+		{
+			runAction.performed -= SwitchToRun;
+			runAction.canceled -= SwitchToWalk;
+		}
+		else
+		{
+			runAction.performed -= ToggleRun;
+		}
+
+		if (isHoldToCrouch)
+		{
+			crouchAction.performed -= SwitchToCrouch;
+			crouchAction.canceled -= SwitchToWalk;
+		}
+		else
+		{
+			crouchAction.performed -= ToggleCrouch;
+		}
+
+		jumpAction.performed -= Jump;
+	}
+
 	private void ApplyDefaultMovementValues()
 	{
 		charController.height = normalCharacterHeight;
@@ -218,44 +232,13 @@ public class MovementController : NetworkBehaviour
 
 
     /// <summary>
-    /// Восстанавливает положение персонажа при загрузке сохранения.
-    /// Вызывается сервером.
+    /// Сбрасывает накопленную скорость. Вызывается перед переносом персонажа.
+    /// Режимы бега и приседания не сбрасываются: их задают зажатые клавиши.
     /// </summary>
-    public bool RestoreTransformFromSave(Vector3 position, Quaternion rotation)
-    {
-        if (!IsServerInitialized)
-            return false;
-
-        if (IsOwner || !Owner.IsValid)
-        {
-            ApplyRestoredTransform(position, rotation);
-            return true;
-        }
-
-        TargetRestoreTransform(Owner, position, rotation);
-        return true;
-    }
-
-    [TargetRpc]
-    private void TargetRestoreTransform(
-        NetworkConnection connection,
-        Vector3 position,
-        Quaternion rotation)
-    {
-        ApplyRestoredTransform(position, rotation);
-    }
-
-    private void ApplyRestoredTransform(Vector3 position, Quaternion rotation)
+    public void ResetMovementState()
     {
         currVelocity = Vector3.zero;
         currVerticalSpeed = 0f;
         lastControllerHit = null;
-
-        bool wasControllerEnabled = charController.enabled;
-        charController.enabled = false;
-
-        transform.SetPositionAndRotation(position, rotation);
-
-        charController.enabled = wasControllerEnabled;
     }
 }

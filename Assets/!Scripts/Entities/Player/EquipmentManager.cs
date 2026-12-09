@@ -20,6 +20,11 @@ public class EquipmentManager : NetworkBehaviour
 		CheckForComponentReferences();
 	}
 
+	private void OnDestroy()
+	{
+		mainCastAction.performed -= TryCastMainSpell;
+	}
+
 	public override void OnStartClient()
 	{
 		base.OnStartClient();
@@ -30,7 +35,6 @@ public class EquipmentManager : NetworkBehaviour
 
 	private void TryCastMainSpell(InputAction.CallbackContext context)
 	{
-		print("yep");
 		if (CurrWand)
 			CurrWand.CastMainSpell();
 	}
