@@ -301,7 +301,6 @@ GameObject:
   - component: {fileID: 7186643683559388551}
   - component: {fileID: 2313311073441151397}
   - component: {fileID: 3486409896939408466}
-  - component: {fileID: 3230563829880136257}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -412,19 +411,6 @@ MonoBehaviour:
   loadButton: {fileID: 0}
   pauseMenuManager: {fileID: 0}
   saveManager: {fileID: 0}
---- !u!114 &3230563829880136257
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3137518443024018496}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd425b674ba64b7408ef0b461753c14b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHUD
-  healthFill: {fileID: 6093721565679142529}
 --- !u!1 &4738474575322688947
 GameObject:
   m_ObjectHideFlags: 0
@@ -518,6 +504,7 @@ GameObject:
   - component: {fileID: 6632119761648250253}
   - component: {fileID: 6998390511367610496}
   - component: {fileID: 6098337058176683360}
+  - component: {fileID: 2201659580175068745}
   m_Layer: 3
   m_Name: Player(CC)
   m_TagString: Player
@@ -879,7 +866,6 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 8564723833766383635}
   _networkObjectCache: {fileID: 0}
   healthData: {fileID: 11400000, guid: 09efcf9bdf81e194d9f5ec640d240b0e, type: 2}
-  healthBarHUD: {fileID: 3230563829880136257}
 --- !u!114 &6098337058176683360
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -896,6 +882,24 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 8564723833766383635}
   _networkObjectCache: {fileID: 0}
   <CurrWand>k__BackingField: {fileID: 2264045022094949113}
+--- !u!114 &2201659580175068745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6636072680992011002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930cca3db9d1bd341b16712cef3e29e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8564723833766383635}
+  _networkObjectCache: {fileID: 0}
+  playerCanvas: {fileID: 3137518443024018496}
+  healthFill: {fileID: 6093721565679142529}
+  entityHealth: {fileID: 6998390511367610496}
 --- !u!1 &7658043163048393217
 GameObject:
   m_ObjectHideFlags: 0
