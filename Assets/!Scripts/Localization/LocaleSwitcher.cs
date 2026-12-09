@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -25,7 +27,9 @@ public sealed class LocaleSwitcher : MonoBehaviour
             options.Add(locales[i].LocaleName);
 
             if (locales[i] == LocalizationSettings.SelectedLocale)
+            {
                 selectedIndex = i;
+            }
         }
 
         languageDropdown.ClearOptions();
@@ -38,11 +42,33 @@ public sealed class LocaleSwitcher : MonoBehaviour
 
     private void OnDestroy()
     {
-        languageDropdown.onValueChanged.RemoveListener(OnLocaleChanged);
+        if (languageDropdown != null)
+        {
+            languageDropdown.onValueChanged.RemoveListener(OnLocaleChanged);
+        }
     }
 
     private void OnLocaleChanged(int index)
     {
-        LocalizationSettings.SelectedLocale = locales[index];
+        var localeCode = locales[index].Identifier.Code;
+
+        SetLocale(localeCode);
+    }
+
+    public void SetLocale(string localeCode)
+    {
+        foreach (var locale in locales)
+        {
+            if (string.Equals(
+                locale.Identifier.Code,
+                localeCode,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                LocalizationSettings.SelectedLocale = locale;
+                return;
+            }
+        }
+
+        Debug.LogWarning($"Locale with code '{localeCode}' is not available.");
     }
 }
