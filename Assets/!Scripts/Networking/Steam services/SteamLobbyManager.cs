@@ -2,12 +2,16 @@
 using System;
 using UnityEngine;
 
+using static SteamAPIConstants;
+
 public class SteamLobbyManager : MonoBehaviour
 {
 	private CallResult<LobbyCreated_t> lobbyCreated;
 	private CallResult<LobbyMatchList_t> lobbyListRequested;
 
-	private CSteamID currLobbyId;
+	private CSteamID currLobbySteamId;
+
+	private string currLobbyName = null;
 
 	public static event Action<LobbyCreated_t> JoinLobbySuccess;
 	public static event Action<LobbyCreated_t> JoinLobbyFailed;
@@ -32,21 +36,27 @@ public class SteamLobbyManager : MonoBehaviour
 		GetLobbyList();
 	}
 
-	public void CreateLobby(ELobbyType lobbyType, int maxMemebers)
+	public void CreateLobby(ELobbyType lobbyType = ELobbyType.k_ELobbyTypePublic, int maxMemebers = MaxLobbyMembers, string lobbyName = "")
 	{
 		if (!SteamBootstrap.IsInitialized)
 		{
 			Debug.LogError("SteamBootstrap is not initialized.");
 			return;
 		}
-		
+
+		lobbyName = lobbyName.Trim();
+
+		if (lobbyName == "")
+			lobbyName = SteamFriends.GetPersonaName();
+
 		var createLobbyCall = SteamMatchmaking.CreateLobby(lobbyType, maxMemebers);
+		currLobbyName = lobbyName;
 
 		lobbyCreated.Set(createLobbyCall);
 		print("meow1");
 	}
 
-	public void GetLobbyList()
+	public void GetLobbyList(string name = "", bool hasPassword = false)
 	{
 		if (!SteamBootstrap.IsInitialized)
 		{
@@ -54,7 +64,12 @@ public class SteamLobbyManager : MonoBehaviour
 			return;
 		}
 
+		name = name.Trim();
 
+		SteamMatchmaking.AddRequestLobbyListStringFilter(GameNameKey, GameNameValue, ELobbyComparison.k_ELobbyComparisonEqual);
+
+		if (name != "")
+			SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyNameKey, name, ELobbyComparison.k_ELobbyComparisonEqual);
 
 		var getLobbiesCall = SteamMatchmaking.RequestLobbyList();
 
@@ -75,13 +90,19 @@ public class SteamLobbyManager : MonoBehaviour
 	{
 		if (callResult.m_eResult != EResult.k_EResultOK)
 		{
-			Debug.LogError($"Lobby creation failed.\n{callResult.m_eResult}");
+			Debug.LogError($"Lobby creation failed.\n{callResult.m_eResult}", this);
 			JoinLobbyFailed?.Invoke(callResult);
 			return;
 		}
 
+		if (currLobbyName == null)
+			Debug.LogError("Lobby name not assigned", this);
+
 		JoinLobbySuccess?.Invoke(callResult);
-		currLobbyId = new(callResult.m_ulSteamIDLobby);
+		currLobbySteamId = new(callResult.m_ulSteamIDLobby);
+		SteamMatchmaking.SetLobbyData(currLobbySteamId, GameNameKey, GameNameValue);
+		SteamMatchmaking.SetLobbyData(currLobbySteamId, LobbyNameKey, currLobbyName);
+
 		print(callResult.m_ulSteamIDLobby);
 	}
 
@@ -89,7 +110,7 @@ public class SteamLobbyManager : MonoBehaviour
 	{
 		for (var i = 0; i < lobbyList.m_nLobbiesMatching; i++)
 		{
-			print(SteamMatchmaking.GetLobbyByIndex(i).m_SteamID);
+			print(SteamMatchmaking.GetLobbyData(SteamMatchmaking.GetLobbyByIndex(i), LobbyNameKey));
 		}
 	}
 

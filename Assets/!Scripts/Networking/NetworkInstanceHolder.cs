@@ -4,11 +4,13 @@ using FishySteamworks;
 using Unity.VisualScripting;
 using UnityEngine;
 
+[DefaultExecutionOrder(int.MinValue)]
 public class NetworkInstanceHolder : MonoBehaviour
 {
 	private static NetworkInstanceHolder instance;
 
 	[SerializeField] private SteamLobbyManager m_steamLobbyManager;
+
 	public static SteamLobbyManager steamLobbyManager { get
 		{
 			if (instance == null)
