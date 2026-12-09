@@ -35,6 +35,12 @@ public sealed class InGameMenu : MonoBehaviour
     [Tooltip("Строка статуса: результат сохранения или загрузки. Можно оставить пустым.")]
     [SerializeField] private TMP_Text statusText;
 
+    [SerializeField] private GameObject menuBox;
+    [SerializeField] private GameObject settingsPanel;
+
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private Button backButton;
+
     private InputAction toggleAction;
     private readonly List<InputAction> disabledActions = new List<InputAction>();
     private CursorLockMode previousCursorLockState;
@@ -54,6 +60,8 @@ public sealed class InGameMenu : MonoBehaviour
         resumeButton.onClick.AddListener(Close);
         saveButton.onClick.AddListener(OnSaveClicked);
         loadButton.onClick.AddListener(OnLoadClicked);
+        settingsButton.onClick.AddListener(OpenSettings);
+        backButton.onClick.AddListener(CloseSettings);
     }
 
     private void OnEnable()
@@ -140,6 +148,9 @@ public sealed class InGameMenu : MonoBehaviour
         if (gameHud != null)
             gameHud.SetActive(false);
 
+        menuBox.SetActive(true);
+        settingsPanel.SetActive(false);
+
         menuRoot.SetActive(true);
     }
 
@@ -207,5 +218,17 @@ public sealed class InGameMenu : MonoBehaviour
     {
         if (statusText != null)
             statusText.text = text;
+    }
+
+    private void OpenSettings()
+    {
+        menuBox.SetActive(false);
+        settingsPanel.SetActive(true);
+    }
+
+    private void CloseSettings()
+    {
+        settingsPanel.SetActive(false);
+        menuBox.SetActive(true);
     }
 }
