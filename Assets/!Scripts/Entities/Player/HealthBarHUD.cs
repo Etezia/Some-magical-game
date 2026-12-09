@@ -10,13 +10,8 @@ public class HealthBarHUD : MonoBehaviour
     public void SetLocalPlayer(EntityHealth health)
     {
         if (localPlayerHealth != null)
-<<<<<<< Updated upstream
-        {
             localPlayerHealth.HealthChanged -= OnHealthChanged;
-        }
-=======
-            localPlayerHealth.HealthChanged -= OnHealthChanged;
->>>>>>> Stashed changes
+
 
         localPlayerHealth = health;
         localPlayerHealth.HealthChanged += OnHealthChanged;
