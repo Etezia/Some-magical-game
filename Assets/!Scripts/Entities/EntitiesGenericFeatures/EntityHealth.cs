@@ -7,6 +7,7 @@ using UnityEngine;
 public class EntityHealth : NetworkBehaviour
 {
     [SerializeField] private EntityHealthData healthData;
+	[SerializeField] private HealthBarHUD healthBarHUD;
 
 	private readonly SyncVar<float> currHealth = new();
 	private readonly SyncVar<float> currArmor = new();
@@ -27,9 +28,20 @@ public class EntityHealth : NetworkBehaviour
     {
         if (IsOwner)
         {
-            PlayerHUD.Instance.SetLocalPlayer(this);
+            if (healthBarHUD != null)
+            {
+                healthBarHUD.gameObject.SetActive(true);
+                healthBarHUD.SetLocalPlayer(this);
+            }
+		}
+		else
+        {
+            if (healthBarHUD != null)
+            {
+                healthBarHUD.gameObject.SetActive(false);
+            }
         }
-	}
+    }
 	private void Awake()
 	{
 		CurrHealth = MaxHealth;
