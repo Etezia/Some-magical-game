@@ -60,7 +60,7 @@ public class MainMenuUI : MonoBehaviour
 
 		if (gameMenuManager == null)
 			Debug.LogError("GameMenuManager not assigned", this);
-		if (musicPlayer == null)
-			Debug.LogError("MusicPlayer not assigned", this);
+		//if (musicPlayer == null)
+		//	Debug.LogError("MusicPlayer not assigned", this);
 	}
 }

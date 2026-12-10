@@ -8,21 +8,25 @@ using static SteamAPIConstants;
 [DefaultExecutionOrder(1)]
 public class LobbyManagerUI : MonoBehaviour
 {
-	#region private_fields
+	#region private fields
+
 	[SerializeField] private GameObject menuButtonsPanel;
 	[SerializeField] private GameObject createLobbyPanel;
 	[SerializeField] private GameObject joinLobbyPanel;
 	[SerializeField] private GameObject currentLobbyPanel;
 
 	[SerializeField] private Button createLobbyButton;
+	[SerializeField] private Button joinLobbyButton; //only for debug
 
 	[SerializeField] private Button cancelLobbyCreationButton;
 	[SerializeField] private Button exitLobbiesListButton;
 	[SerializeField] private Button exitLobbyButton;
 
 	[SerializeField] private TMP_InputField createLobbyNameField;
+	[SerializeField] private TMP_InputField requiredLobbyIdField; //only for debug
 
 	[SerializeField] private TMP_Text currLobbyName;
+
 	#endregion
 
 	private SteamLobbyManager steamLobbyManager => NetworkInstanceHolder.steamLobbyManager;
@@ -35,56 +39,98 @@ public class LobbyManagerUI : MonoBehaviour
 	private void OnEnable()
 	{
 		createLobbyButton.onClick.AddListener(OnCreateLobbyClick);
+		joinLobbyButton.onClick.AddListener(OnJoinLobbyClick);
 
 		cancelLobbyCreationButton.onClick.AddListener(OnLobbyCreateCancelClicked);
 		exitLobbiesListButton.onClick.AddListener(OnLobbyListExitClicked);
-		exitLobbyButton.onClick.AddListener(OnLobbyExitClicked);
+		exitLobbyButton.onClick.AddListener(OnLeaveLobbyClicked);
 
+		SteamLobbyManager.CreateLobbySuccess += OnCreateLobbySuccess;
+		SteamLobbyManager.CreateLobbyFailed += OnCreateLobbyFailed;
 		SteamLobbyManager.JoinLobbySuccess += OnJoinLobbySuccess;
 		SteamLobbyManager.JoinLobbyFailed += OnJoinLobbyFailed;
+		SteamLobbyManager.LobbyLeft += OnLobbyLeft;
 	}
 
 	private void OnDisable()
 	{
-		createLobbyButton.onClick.RemoveAllListeners();
+		createLobbyButton.onClick.RemoveListener(OnCreateLobbyClick);
+		joinLobbyButton.onClick.RemoveListener(OnJoinLobbyClick);
 
-		cancelLobbyCreationButton.onClick.RemoveAllListeners();
-		exitLobbiesListButton.onClick.RemoveAllListeners();
-		exitLobbyButton.onClick.RemoveAllListeners();
+		cancelLobbyCreationButton.onClick.RemoveListener(OnLobbyCreateCancelClicked);
+		exitLobbiesListButton.onClick.RemoveListener(OnLobbyListExitClicked);
+		exitLobbyButton.onClick.RemoveListener(OnLeaveLobbyClicked);
 
+		SteamLobbyManager.CreateLobbySuccess -= OnCreateLobbySuccess;
+		SteamLobbyManager.CreateLobbyFailed -= OnCreateLobbyFailed;
 		SteamLobbyManager.JoinLobbySuccess -= OnJoinLobbySuccess;
 		SteamLobbyManager.JoinLobbyFailed -= OnJoinLobbyFailed;
+		SteamLobbyManager.LobbyLeft -= OnLobbyLeft;
+	}
+
+	#region UI buttons event handlers
+
+	private void OnCreateLobbyClick()
+	{
+		cancelLobbyCreationButton.interactable = false;
+		steamLobbyManager.CreateLobby(lobbyName: createLobbyNameField.text);
+	}
+
+	private void OnJoinLobbyClick()
+	{
+		exitLobbiesListButton.interactable = false;
+		steamLobbyManager.JoinLobby(new(ulong.Parse(requiredLobbyIdField.text)));
 	}
 
 	private void OnLobbyCreateCancelClicked() => ExitToMenu();
 
 	private void OnLobbyListExitClicked() => ExitToMenu();
 
-	private void OnLobbyExitClicked()
+	private void OnLeaveLobbyClicked()
 	{
 		steamLobbyManager.LeaveLobby();
-		ExitToMenu();
 	}
 
-	private void OnCreateLobbyClick()
+	#endregion
+
+	#region SteamLobbyManager event handlers
+
+	private void OnCreateLobbySuccess(CSteamID lobbySteamId)
 	{
-		steamLobbyManager.CreateLobby(lobbyName: createLobbyNameField.text);
+		cancelLobbyCreationButton.interactable = true;
 	}
 
-	private void OnJoinLobbySuccess(LobbyCreated_t lobby)
+	private void OnCreateLobbyFailed()
 	{
+		cancelLobbyCreationButton.interactable = true;
+		Debug.LogError("Create lobby failed", this);
+	}
+
+	private void OnJoinLobbySuccess(CSteamID lobbySteamId)
+	{
+		exitLobbiesListButton.interactable = true;
+
 		createLobbyPanel.SetActive(false);
 		joinLobbyPanel.SetActive(false);
 		currentLobbyPanel.SetActive(true);
 		menuButtonsPanel.SetActive(false);
 
-		currLobbyName.text = SteamMatchmaking.GetLobbyData(new(lobby.m_ulSteamIDLobby), LobbyNameKey);
+		currLobbyName.text = $"{SteamMatchmaking.GetLobbyData(lobbySteamId, LobbyNameKey)}: {lobbySteamId}";
 	}
 
-	private void OnJoinLobbyFailed(LobbyCreated_t lobby)
+	private void OnJoinLobbyFailed()
 	{
+		exitLobbiesListButton.interactable = true;
+
 		Debug.LogError("Join lobby failed", this);
 	}
+
+	private void OnLobbyLeft()
+	{
+		ExitToMenu();
+	}
+
+	#endregion
 
 	private void ExitToMenu()
 	{
@@ -110,6 +156,8 @@ public class LobbyManagerUI : MonoBehaviour
 
 		if (createLobbyButton == null)
 			Debug.LogWarning("CreateLobbyButton not assigned", this);
+		if (joinLobbyButton == null)
+			Debug.LogWarning("JoinLobbyButton not assigned", this);
 
 		if (cancelLobbyCreationButton == null)
 			Debug.LogWarning("CancelLobbyCreationButton not assigned", this);
@@ -120,5 +168,10 @@ public class LobbyManagerUI : MonoBehaviour
 
 		if (createLobbyNameField == null)
 			Debug.LogWarning("CreateLobbyNameField not assigned", this);
+		if (requiredLobbyIdField == null)
+			Debug.LogWarning("RequiredLobbyIdField not assigned", this);
+
+		if (currLobbyName == null)
+			Debug.LogWarning("CurrLobbyNameText not assigned", this);
 	}
 }

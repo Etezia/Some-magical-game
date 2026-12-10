@@ -246,60 +246,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &710391492 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6441263220243726071, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!1 &749907376 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 979070350576243221, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1088047009 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 329581514679151279, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1588396681
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1588396682}
-  m_Layer: 0
-  m_Name: Game management
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1588396682
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1588396681}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 907.84265, y: 649.8621, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1125344098706830591}
-  - {fileID: 2601321850974805868}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1787825395
 GameObject:
   m_ObjectHideFlags: 0
@@ -392,91 +338,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &97010563315999091 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5868996726979291477, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
---- !u!4 &1125344098706830591
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5511437135409277690}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -492.83868, y: -286.70703, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1588396682}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1815951465714482809 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7540349050785292812, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!4 &2601321850974805868
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5538185036577995258}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -352.45874, y: -290.0816, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1588396682}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2715694318702725961 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4105331292104629703, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
---- !u!114 &2886307851341924058 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3128285664737046524, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
---- !u!114 &4664625659575397395 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 300887542155606772, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
 --- !u!1001 &5470362808561006923
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -562,70 +423,23 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
---- !u!1 &5511437135409277690
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1125344098706830591}
-  - component: {fileID: 7821972172690353490}
-  - component: {fileID: 8236887480745195715}
-  m_Layer: 0
-  m_Name: Menu manager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!1 &5538185036577995258
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2601321850974805868}
-  - component: {fileID: 7501619807667240340}
-  m_Layer: 0
-  m_Name: Menu settings manager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!1 &6985072497787209974 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2954955740077326656, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
+--- !u!114 &7501619807667240340 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8037185788492920529, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
   m_PrefabInstance: {fileID: 5470362808561006923}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7501619807667240340
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5538185036577995258}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af5320a9351eec14eae1b309b4f4b3b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSettingsManager
-  soundVolumeSlider: {fileID: 2886307851341924058}
-  screenResolution: {fileID: 97010563315999091}
-  graphicsQuality: {fileID: 4664625659575397395}
-  isFullscreen: 1
-  fullscreenModeActivator: {fileID: 2715694318702725961}
---- !u!114 &7821972172690353490
+--- !u!114 &7821972172690353490 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 8729634822264854417, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
+  m_PrefabInstance: {fileID: 5470362808561006923}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5511437135409277690}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 434ddd8d50e4bbb4fb85b9da0f5bddc0, type: 3}
@@ -699,39 +513,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 430c51522c8e17245854e2f6ae0c29be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SteamLobbyManager
---- !u!114 &8236887480745195715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5511437135409277690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26c0108fbc2d18e4181e7ad0cb343b58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
-  menuButtonsPanel: {fileID: 6985072497787209974}
-  createLobbyPanel: {fileID: 749907376}
-  joinLobbyPanel: {fileID: 1088047009}
-  gameMenuManager: {fileID: 7821972172690353490}
-  musicPlayer: {fileID: 0}
-  startCreateLobbyButton: {fileID: 8882955661536260785}
-  joinLobbyButton: {fileID: 710391492}
-  exitGameButton: {fileID: 1815951465714482809}
-  nextTrackButton: {fileID: 0}
-  musicVolumeSlider: {fileID: 2886307851341924058}
---- !u!114 &8882955661536260785 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 925143867642408624, guid: 19dcc480fc77e3644b8294bcb7ae0af3, type: 3}
-  m_PrefabInstance: {fileID: 5470362808561006923}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -739,5 +520,4 @@ SceneRoots:
   - {fileID: 1787825398}
   - {fileID: 475805722}
   - {fileID: 5470362808561006923}
-  - {fileID: 1588396682}
   - {fileID: 8119645908003285736}
