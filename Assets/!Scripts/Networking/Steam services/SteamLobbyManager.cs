@@ -15,6 +15,7 @@ public class SteamLobbyManager : MonoBehaviour
 
 	public static event Action<LobbyCreated_t> JoinLobbySuccess;
 	public static event Action<LobbyCreated_t> JoinLobbyFailed;
+	public static event Action<LobbyMatchList_t> LobbyListRecieved;
 
 	private void Awake()
 	{
@@ -26,9 +27,10 @@ public class SteamLobbyManager : MonoBehaviour
 		}
 	}
 
-	public void CreateTestLobby()
+	private void OnDestroy()
 	{
-		CreateLobby(ELobbyType.k_ELobbyTypePublic, 4);
+		lobbyCreated?.Dispose();
+		lobbyListRequested?.Dispose();
 	}
 
 	public void GetTestLobbiesList()
@@ -53,7 +55,6 @@ public class SteamLobbyManager : MonoBehaviour
 		currLobbyName = lobbyName;
 
 		lobbyCreated.Set(createLobbyCall);
-		print("meow1");
 	}
 
 	public void GetLobbyList(string name = "", bool hasPassword = false)
@@ -74,7 +75,7 @@ public class SteamLobbyManager : MonoBehaviour
 		var getLobbiesCall = SteamMatchmaking.RequestLobbyList();
 
 		lobbyListRequested.Set(getLobbiesCall);
-		print("meow request lobby");
+		Debug.Log("Lobbies list requested");
 	}
 
 	public void JoinLobby()
@@ -84,6 +85,11 @@ public class SteamLobbyManager : MonoBehaviour
 			Debug.LogError("SteamBootstrap is not initialized.");
 			return;
 		}
+	}
+
+	public void LeaveLobby()
+	{
+
 	}
 
 	private void OnLobbyCreated(LobbyCreated_t callResult, bool ioFailure)
@@ -98,23 +104,29 @@ public class SteamLobbyManager : MonoBehaviour
 		if (currLobbyName == null)
 			Debug.LogError("Lobby name not assigned", this);
 
-		JoinLobbySuccess?.Invoke(callResult);
 		currLobbySteamId = new(callResult.m_ulSteamIDLobby);
 		SteamMatchmaking.SetLobbyData(currLobbySteamId, GameNameKey, GameNameValue);
 		SteamMatchmaking.SetLobbyData(currLobbySteamId, LobbyNameKey, currLobbyName);
 
-		print(callResult.m_ulSteamIDLobby);
+		JoinLobbySuccess?.Invoke(callResult);
+
+		print($"Created lobby with id: {callResult.m_ulSteamIDLobby}");
 	}
 
 	private void OnLobbyListRequested(LobbyMatchList_t lobbyList, bool ioFailure)
 	{
 		for (var i = 0; i < lobbyList.m_nLobbiesMatching; i++)
 		{
-			print(SteamMatchmaking.GetLobbyData(SteamMatchmaking.GetLobbyByIndex(i), LobbyNameKey));
+			print($"Exisiting lobby: {SteamMatchmaking.GetLobbyData(SteamMatchmaking.GetLobbyByIndex(i), LobbyNameKey)}");
 		}
 	}
 
 	private void OnLobbyJoin()
+	{
+
+	}
+
+	private void OnLobbyLeave()
 	{
 
 	}

@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public class MainMenuUI : MonoBehaviour
 {
+	[SerializeField] private GameObject menuButtonsPanel;
 	[SerializeField] private GameObject createLobbyPanel;
 	[SerializeField] private GameObject joinLobbyPanel;
-	[SerializeField] private GameObject currentLobbyPanel;
 
 	[SerializeField] private GameMenuManager gameMenuManager;
 	[SerializeField] private MusicPlayer musicPlayer;
@@ -21,9 +21,35 @@ public class MainMenuUI : MonoBehaviour
 	private void Awake()
 	{
 		CheckReferences();
-
-		exitGameButton.onClick.AddListener(gameMenuManager.Exit);
 	}
+
+	private void OnEnable()
+	{
+		startCreateLobbyButton.onClick.AddListener(OnCreateLobbyButtonClick);
+		joinLobbyButton.onClick.AddListener(OnJoinLobbyButtonClick);
+		exitGameButton.onClick.AddListener(OnExitButtonClick);
+	}
+
+	private void OnDisable()
+	{
+		startCreateLobbyButton.onClick.RemoveAllListeners();
+		joinLobbyButton.onClick.RemoveAllListeners();
+		exitGameButton.onClick.RemoveAllListeners();
+	}
+
+	private void OnCreateLobbyButtonClick()
+	{
+		menuButtonsPanel.SetActive(false);
+		createLobbyPanel.SetActive(true);
+	}
+
+	private void OnJoinLobbyButtonClick()
+	{
+		menuButtonsPanel.SetActive(false);
+		joinLobbyPanel.SetActive(true);
+	}
+
+	private void OnExitButtonClick() => gameMenuManager.Exit();
 
 	private void CheckReferences()
 	{
@@ -31,8 +57,6 @@ public class MainMenuUI : MonoBehaviour
 			Debug.LogWarning("CreateLobbyPanel not assigned", this);
 		if (joinLobbyPanel == null)
 			Debug.LogWarning("JoinLobbyPanel not assigned", this);
-		if (currentLobbyPanel == null)
-			Debug.LogWarning("LobbyPanel not assigned", this);
 
 		if (gameMenuManager == null)
 			Debug.LogError("GameMenuManager not assigned", this);
