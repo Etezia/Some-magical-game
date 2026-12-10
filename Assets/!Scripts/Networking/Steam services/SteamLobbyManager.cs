@@ -6,7 +6,7 @@ using static SteamAPIConstants;
 
 public class SteamLobbyManager : MonoBehaviour
 {
-	private CSteamID currLobbySteamId = CSteamID.Nil;
+	private CSteamID currLobbySteamId;
 	private string currLobbyName = null;
 
 	private CallResult<LobbyCreated_t> lobbyCreated;
@@ -33,6 +33,8 @@ public class SteamLobbyManager : MonoBehaviour
 			lobbyListRecieved = CallResult<LobbyMatchList_t>.Create(OnLobbyListRecieved);
 			print("meow");
 		}
+
+		currLobbySteamId = CSteamID.Nil;
 	}
 
 	private void OnDestroy()

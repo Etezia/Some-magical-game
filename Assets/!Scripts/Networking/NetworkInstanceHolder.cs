@@ -1,8 +1,4 @@
-﻿using FishNet.Managing;
-using FishNet.Managing.Transporting;
-using FishySteamworks;
-using Unity.VisualScripting;
-using UnityEngine;
+﻿using UnityEngine;
 
 [DefaultExecutionOrder(int.MinValue)]
 public class NetworkInstanceHolder : MonoBehaviour
@@ -10,9 +6,11 @@ public class NetworkInstanceHolder : MonoBehaviour
 	private static NetworkInstanceHolder instance;
 
 	[SerializeField] private SteamLobbyManager m_steamLobbyManager;
+	[SerializeField] private LobbyConnectionManager m_lobbyConnectionManager;
 
-	public static SteamLobbyManager steamLobbyManager { get
-		{
+	public static SteamLobbyManager steamLobbyManager 
+	{ 
+		get {
 			if (instance == null)
 			{
 				Debug.LogError("NetworkInstanceManager is not inintialized");
@@ -23,7 +21,24 @@ public class NetworkInstanceHolder : MonoBehaviour
 				Debug.LogError("SteamLobbyManager is not inintialized");
 
 			return instance.m_steamLobbyManager;
-		}}
+		}
+	}
+
+	public static LobbyConnectionManager lobbyConnectionManager
+	{
+		get {
+			if (instance == null)
+			{
+				Debug.LogError("NetworkInstanceManager is not inintialized");
+				return null;
+			}
+
+			if (instance.m_lobbyConnectionManager == null)
+				Debug.LogError("LobbyConnectionManager is not inintialized");
+
+			return instance.m_lobbyConnectionManager;
+		}
+	}
 
 	private void Awake()
 	{
@@ -52,33 +67,28 @@ public class NetworkInstanceHolder : MonoBehaviour
 			instance = null;
 	}
 
-	private void Reset()
-	{
-		m_steamLobbyManager = GetComponentInChildren<SteamLobbyManager>(true);
-		var networkManager = GetComponentInChildren<NetworkManager>(true);
-
-		if (steamLobbyManager == null)
-		{
-			m_steamLobbyManager = new GameObject("Steam lobby manager").AddComponent<SteamLobbyManager>();
-			steamLobbyManager.transform.SetParent(this.transform);
-		}
-		if (networkManager == null)
-		{
-			var manager = new GameObject("Network manager").AddComponent<NetworkManager>().AddComponent<TransportManager>().AddComponent<FishySteamworks.FishySteamworks>();
-			manager.transform.SetParent(this.transform);
-		}
-	}
+	private void Reset() => CheckAndSetupComponents();
 
 	private void CheckAndSetupComponents()
 	{
 		if (m_steamLobbyManager == null)
 		{
-			var manager = gameObject.GetComponentInChildren<SteamLobbyManager>();
+			var slobbyManager = gameObject.GetComponentInChildren<SteamLobbyManager>();
 
-			if (manager == null)
-				m_steamLobbyManager = new GameObject("Steam lobby manager").AddComponent<SteamLobbyManager>();
+			if (slobbyManager == null)
+				Debug.LogError("SteamLobbyManager doesn't exist on scene", this);
 			else
-				m_steamLobbyManager = manager;
+				m_steamLobbyManager = slobbyManager;
+		}
+
+		if (m_lobbyConnectionManager == null)
+		{
+			var lConnectionManager = gameObject.GetComponentInChildren<LobbyConnectionManager>();
+
+			if (lConnectionManager == null)
+				Debug.LogError("LobbyConnectionManager doesn't exist on scene", this);
+			else
+				m_lobbyConnectionManager = lConnectionManager;
 		}
 	}
 }
