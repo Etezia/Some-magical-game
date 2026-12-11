@@ -1,31 +1,47 @@
-﻿using FishNet;
-using FishNet.Managing.Client;
-using FishNet.Managing.Server;
-using FishNet.Transporting;
+﻿using FishNet.Transporting;
 using Steamworks;
+using System;
 using UnityEngine;
+
+using static FishNet.InstanceFinder;
 
 public class LobbyConnectionManager : MonoBehaviour
 {
-    private SteamLobbyManager steamLobbyManager => NetworkInstanceHolder.steamLobbyManager;
-
 	private CSteamID currLobbyId;
+	private bool isHost = false;
+	private bool isAuthenticated = false;
+		
+	private SteamLobbyManager steamLobbyManager => NetworkInstanceHolder.steamLobbyManager;
+
+	public static event Action<CSteamID> AuthenticationSucceeded;
+	public static event Action AuthenticationFailed;
+	public static event Action ConnectionDropped;
+	public static event Action ServerConnectionFailed;
+	public static event Action ClientConnectionFailed;
 
 	private void Awake()
 	{
 		currLobbyId = CSteamID.Nil;
 	}
 
-	private void OnEnable()
+	private void Start()
 	{
-		InstanceFinder.ServerManager.OnServerConnectionState += OnServerConnectionState;
+		ServerManager.OnServerConnectionState += OnServerConnectionState;
+		ClientManager.OnClientConnectionState += OnClientConnectionState;
+		ClientManager.OnAuthenticated += OnAuthenticated;
+
 		SteamLobbyManager.JoinLobbySuccess += OnJoinLobby;
+		SteamLobbyManager.LobbyLeft += OnLeaveLobby;
 	}
 
-	private void OnDisable()
+	private void OnDestroy()
 	{
-		InstanceFinder.ServerManager.OnServerConnectionState -= OnServerConnectionState;
+		ServerManager.OnServerConnectionState -= OnServerConnectionState;
+		ClientManager.OnClientConnectionState -= OnClientConnectionState;
+		ClientManager.OnAuthenticated -= OnAuthenticated;
+
 		SteamLobbyManager.JoinLobbySuccess -= OnJoinLobby;
+		SteamLobbyManager.LobbyLeft -= OnLeaveLobby;
 	}
 
 	private void OnJoinLobby(CSteamID lobbyId)
@@ -36,18 +52,121 @@ public class LobbyConnectionManager : MonoBehaviour
 
 		if (lobbyOwnerId == currUserId)
 		{
+			isHost = true;
+
 			SteamMatchmaking.SetLobbyJoinable(lobbyId, false);
-			InstanceFinder.ServerManager.StartConnection();
+			var isStartServer = ServerManager.StartConnection();
+
+			if (!isStartServer)
+			{
+				isHost = false;
+
+				steamLobbyManager.LeaveLobby();
+				Debug.LogError("Server connection failed");
+				ServerConnectionFailed?.Invoke();
+			}
+		}
+		else
+		{
+			var isStartClient = ClientManager.StartConnection(lobbyOwnerId.ToString());
+
+			if (!isStartClient)
+			{
+				steamLobbyManager.LeaveLobby();
+				Debug.LogError("Client connection failed");
+				ClientConnectionFailed?.Invoke();
+			}
+		}
+	}
+
+	private void OnLeaveLobby()
+	{
+		currLobbyId = CSteamID.Nil;
+		var clientState = TransportManager.Transport.GetConnectionState(false);
+		var serverState = TransportManager.Transport.GetConnectionState(true);
+
+		if (clientState == LocalConnectionState.Starting ||
+			clientState == LocalConnectionState.Started)
+		{
+			var isClientStopped = ClientManager.StopConnection();
+
+			if (isClientStopped)
+				Debug.Log("Client connection stopped");
+			else
+				Debug.LogWarning("Client connection isn't stopped");
 		}
 
-		InstanceFinder.ClientManager.StartConnection(lobbyOwnerId.ToString());
+		if (isHost && (serverState == LocalConnectionState.Starting ||
+			serverState == LocalConnectionState.Started))
+		{
+			var isServerStopped = ServerManager.StopConnection(true);
+
+			if (isServerStopped)
+				Debug.Log("Host left the session");
+			else
+				Debug.LogWarning("Server isn't stopped");
+		}
 	}
 
 	private void OnServerConnectionState(ServerConnectionStateArgs args)
 	{
-		if (args.ConnectionState == LocalConnectionState.Started)
+		var state = args.ConnectionState;
+
+		if (state == LocalConnectionState.Started && isHost && currLobbyId != CSteamID.Nil)
 		{
-			SteamMatchmaking.SetLobbyJoinable(currLobbyId, true);
+			var isStartClient = ClientManager.StartConnection();
+
+			if (!isStartClient)
+			{
+				steamLobbyManager.LeaveLobby();
+				Debug.LogError("Client connection failed");
+				ClientConnectionFailed?.Invoke();
+			}
 		}
+		else if (state == LocalConnectionState.Stopped)
+		{
+			if (isHost)
+				isHost = false;
+
+			if (currLobbyId != CSteamID.Nil)
+				steamLobbyManager.LeaveLobby();
+		}
+	}
+
+	private void OnClientConnectionState(ClientConnectionStateArgs args)
+	{
+		var state = args.ConnectionState;
+
+		if (state == LocalConnectionState.Stopped)
+		{
+			if (currLobbyId != CSteamID.Nil)
+				steamLobbyManager.LeaveLobby();
+
+			if (isAuthenticated)
+			{
+				isAuthenticated = false;
+				ConnectionDropped?.Invoke();
+
+				Debug.Log("Client connection dropped", this);
+			}
+			else
+			{
+				AuthenticationFailed?.Invoke();
+
+				Debug.LogError("Authentication failed", this);
+			}
+		}
+	}
+
+	private void OnAuthenticated()
+	{
+		if (currLobbyId == CSteamID.Nil)
+			return;
+
+		if (isHost)
+			SteamMatchmaking.SetLobbyJoinable(currLobbyId, true);
+
+		isAuthenticated = true;
+		AuthenticationSucceeded?.Invoke(currLobbyId);
 	}
 }

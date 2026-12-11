@@ -47,9 +47,9 @@ public class LobbyManagerUI : MonoBehaviour
 
 		SteamLobbyManager.CreateLobbySuccess += OnCreateLobbySuccess;
 		SteamLobbyManager.CreateLobbyFailed += OnCreateLobbyFailed;
-		SteamLobbyManager.JoinLobbySuccess += OnJoinLobbySuccess;
-		SteamLobbyManager.JoinLobbyFailed += OnJoinLobbyFailed;
-		SteamLobbyManager.LobbyLeft += OnLobbyLeft;
+		LobbyConnectionManager.AuthenticationSucceeded += OnJoinLobbySuccess;
+		LobbyConnectionManager.AuthenticationFailed += OnJoinLobbyFailed;
+		LobbyConnectionManager.ConnectionDropped += OnLobbyLeft;
 	}
 
 	private void OnDisable()
@@ -63,9 +63,9 @@ public class LobbyManagerUI : MonoBehaviour
 
 		SteamLobbyManager.CreateLobbySuccess -= OnCreateLobbySuccess;
 		SteamLobbyManager.CreateLobbyFailed -= OnCreateLobbyFailed;
-		SteamLobbyManager.JoinLobbySuccess -= OnJoinLobbySuccess;
-		SteamLobbyManager.JoinLobbyFailed -= OnJoinLobbyFailed;
-		SteamLobbyManager.LobbyLeft -= OnLobbyLeft;
+		LobbyConnectionManager.AuthenticationSucceeded -= OnJoinLobbySuccess;
+		LobbyConnectionManager.AuthenticationFailed -= OnJoinLobbyFailed;
+		LobbyConnectionManager.ConnectionDropped -= OnLobbyLeft;
 	}
 
 	#region UI buttons event handlers

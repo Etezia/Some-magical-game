@@ -1,5 +1,6 @@
 ﻿using Steamworks;
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 using static SteamAPIConstants;
@@ -170,6 +171,8 @@ public class SteamLobbyManager : MonoBehaviour
 			Debug.LogError("Player already not in lobby", this);
 			return;
 		}
+
+		SteamMatchmaking.SetLobbyJoinable(currLobbySteamId, false);
 
 		SteamMatchmaking.LeaveLobby(currLobbySteamId);
 		currLobbySteamId = CSteamID.Nil;
