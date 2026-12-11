@@ -1,4 +1,6 @@
-﻿using TMPro;
+﻿using FishNet;
+using FishNet.Managing.Scened;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +13,8 @@ public class MainMenuUI : MonoBehaviour
 	[SerializeField] private GameMenuManager gameMenuManager;
 	[SerializeField] private MusicPlayer musicPlayer;
 
+	[SerializeField] private Button startGameButton;
+
 	[SerializeField] private Button startCreateLobbyButton;
 	[SerializeField] private Button joinLobbyButton;
 	[SerializeField] private Button exitGameButton;
@@ -18,13 +22,21 @@ public class MainMenuUI : MonoBehaviour
 
 	[SerializeField] private Slider musicVolumeSlider;
 
+	[SerializeField] private string mainLobbySceneName;
+
+	private SceneLoadData mainSceneData;
+
 	private void Awake()
 	{
 		CheckReferences();
+
+		mainSceneData = new SceneLoadData(mainLobbySceneName);
+		mainSceneData.ReplaceScenes = ReplaceOption.All;
 	}
 
 	private void OnEnable()
 	{
+		startGameButton.onClick.AddListener(OnStartButtonClick);
 		startCreateLobbyButton.onClick.AddListener(OnCreateLobbyButtonClick);
 		joinLobbyButton.onClick.AddListener(OnJoinLobbyButtonClick);
 		exitGameButton.onClick.AddListener(OnExitButtonClick);
@@ -32,9 +44,15 @@ public class MainMenuUI : MonoBehaviour
 
 	private void OnDisable()
 	{
+		startGameButton.onClick.RemoveListener(OnStartButtonClick);
 		startCreateLobbyButton.onClick.RemoveAllListeners();
 		joinLobbyButton.onClick.RemoveAllListeners();
 		exitGameButton.onClick.RemoveAllListeners();
+	}
+
+	private void OnStartButtonClick()
+	{
+		InstanceFinder.SceneManager.LoadGlobalScenes(mainSceneData);
 	}
 
 	private void OnCreateLobbyButtonClick()

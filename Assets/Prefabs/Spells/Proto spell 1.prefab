@@ -201,7 +201,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584059085318739376
+  _initializedTimestamp: -8584046169077889790
 --- !u!114 &7412708455024615727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,4 +264,5 @@ MonoBehaviour:
   _componentIndexCache: 1
   _addedNetworkObject: {fileID: 2769957204722081173}
   _networkObjectCache: {fileID: 2769957204722081173}
+  damage: 40
   lifetime: 10

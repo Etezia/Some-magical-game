@@ -1449,7 +1449,6 @@ MonoBehaviour:
   currentLobbyPanel: {fileID: 8904618932549797072}
   createLobbyButton: {fileID: 2621995381176352795}
   joinLobbyButton: {fileID: 2875803043398649665}
-  leaveLobbyButton: {fileID: 4900670434837307881}
   cancelLobbyCreationButton: {fileID: 721179856094468421}
   exitLobbiesListButton: {fileID: 773610255271633643}
   exitLobbyButton: {fileID: 4900670434837307881}
@@ -6394,11 +6393,13 @@ MonoBehaviour:
   joinLobbyPanel: {fileID: 8121831213553762867}
   gameMenuManager: {fileID: 8729634822264854417}
   musicPlayer: {fileID: 0}
+  startGameButton: {fileID: 4835206722629162736}
   startCreateLobbyButton: {fileID: 925143867642408624}
   joinLobbyButton: {fileID: 6441263220243726071}
   exitGameButton: {fileID: 7540349050785292812}
   nextTrackButton: {fileID: 0}
   musicVolumeSlider: {fileID: 3128285664737046524}
+  mainLobbySceneName: SampleScene
 --- !u!1 &5955163450238058286
 GameObject:
   m_ObjectHideFlags: 0

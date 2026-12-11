@@ -16,6 +16,11 @@ public class PlayerSpawnManager : NetworkBehaviour
 		CheckForComponentReferences();
 	}
 
+	public override void OnSpawnServer(NetworkConnection connection)
+	{
+		SpawnPlayers();
+	}
+
 	[Server]
 	public void SpawnPlayers()
 	{

@@ -194,7 +194,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584059105434722197
+  _initializedTimestamp: -8584046169077889790
 --- !u!1 &2065415505207013730
 GameObject:
   m_ObjectHideFlags: 0
