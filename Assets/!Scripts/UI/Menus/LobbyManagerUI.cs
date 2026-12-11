@@ -47,8 +47,9 @@ public class LobbyManagerUI : MonoBehaviour
 
 		SteamLobbyManager.CreateLobbySuccess += OnCreateLobbySuccess;
 		SteamLobbyManager.CreateLobbyFailed += OnCreateLobbyFailed;
+		SteamLobbyManager.JoinLobbyFailed += OnJoinLobbyFailed;
 		LobbyConnectionManager.AuthenticationSucceeded += OnJoinLobbySuccess;
-		LobbyConnectionManager.AuthenticationFailed += OnJoinLobbyFailed;
+		LobbyConnectionManager.AuthenticationFailed += OnAuthentificationFailed;
 		LobbyConnectionManager.ConnectionDropped += OnLobbyLeft;
 	}
 
@@ -63,8 +64,9 @@ public class LobbyManagerUI : MonoBehaviour
 
 		SteamLobbyManager.CreateLobbySuccess -= OnCreateLobbySuccess;
 		SteamLobbyManager.CreateLobbyFailed -= OnCreateLobbyFailed;
+		SteamLobbyManager.JoinLobbyFailed += OnJoinLobbyFailed;
 		LobbyConnectionManager.AuthenticationSucceeded -= OnJoinLobbySuccess;
-		LobbyConnectionManager.AuthenticationFailed -= OnJoinLobbyFailed;
+		LobbyConnectionManager.AuthenticationFailed -= OnAuthentificationFailed;
 		LobbyConnectionManager.ConnectionDropped -= OnLobbyLeft;
 	}
 
@@ -123,6 +125,13 @@ public class LobbyManagerUI : MonoBehaviour
 		exitLobbiesListButton.interactable = true;
 
 		Debug.LogError("Join lobby failed", this);
+	}
+
+	private void OnAuthentificationFailed()
+	{
+		exitLobbiesListButton.interactable = true;
+
+		Debug.LogError("Authentification failed", this);
 	}
 
 	private void OnLobbyLeft()

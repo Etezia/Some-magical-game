@@ -60,6 +60,7 @@ public class SteamBootstrap : MonoBehaviour
 			{
 				SteamAPI.Shutdown();
 				isInitialized = false;
+				Debug.Log("Steam API shutdown completed");
 			}
 		}
 	}

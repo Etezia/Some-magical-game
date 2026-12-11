@@ -27,9 +27,6 @@ public class PlayerSpawnManager : NetworkBehaviour
 
 		foreach (var client in ServerManager.Clients.Values)
 		{
-			if (!client.IsAuthenticated)
-				continue;
-
 			var currObj = Instantiate(playerPrefab, spawnPoints[currSpawnId].position, spawnPoints[currSpawnId].rotation);
 			Spawn(currObj, client, gameObject.scene);
 			currSpawnId = ++currSpawnId % spawnPoints.Count;
