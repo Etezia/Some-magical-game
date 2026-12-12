@@ -112,3 +112,18 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Unity Crash Recovery
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+
+# Addressables generated files
+/Assets/AddressableAssetsData/*/addressables_content_state.bin
+/Assets/AddressableAssetsData/*/addressables_content_state.bin.meta
+/Assets/AddressableAssetsData/link.xml
+/Assets/AddressableAssetsData/link.xml.meta
+/Assets/Addressables_Temp/
+/Assets/Addressables_Temp.meta
+/Assets/StreamingAssets/aa/
+/Assets/StreamingAssets/aa.meta
+/ServerData/
