@@ -1,13 +1,15 @@
 
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(
     fileName = "NameData",
     menuName = "Game/Name Data")]
 public sealed class NameData : ScriptableObject
 {
-    [SerializeField] private LocalizedString name;
+    [FormerlySerializedAs("name")]
+    [SerializeField] private LocalizedString localizedName;
 
-    public LocalizedString Name => name;
+    public LocalizedString Name => localizedName;
 }
