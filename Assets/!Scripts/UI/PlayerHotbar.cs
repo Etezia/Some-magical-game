@@ -1,3 +1,4 @@
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using System;
@@ -10,6 +11,7 @@ public struct HotbarItem
     public int ItemID;      
 }
 
+[RequireComponent(typeof(PlayerInput))]
 public class PlayerHotbar : NetworkBehaviour
 {
     public event Action<HotbarItem[]> OnHotbarChanged;
@@ -17,31 +19,35 @@ public class PlayerHotbar : NetworkBehaviour
 
     private readonly SyncList<HotbarItem> slots = new SyncList<HotbarItem>();
     private readonly SyncVar<int> activeSlotIndex = new();
-    private InputSystem_Actions inputActions;
+    private PlayerInput playerInput;
+    private InputAction selectSlot1;
+    private InputAction selectSlot2;
+    private InputAction selectSlot3;
+    private bool clientStarted;
+    private bool inputSubscribed;
 
     private void Awake()
     {
-        slots.OnChange += HotbarChanged;
-        activeSlotIndex.OnChange += (prev, next, asServer) => 
-        {
-            OnActiveSlotChanged?.Invoke(next);
-        };
+        playerInput = GetComponent<PlayerInput>();
+    }
 
-        inputActions = new InputSystem_Actions();
+    private void OnEnable()
+    {
+        slots.OnChange += HotbarChanged;
+        activeSlotIndex.OnChange += ActiveSlotChanged;
+        RefreshInputSubscriptions();
     }
 
     private void OnDisable()
     {
         slots.OnChange -= HotbarChanged;
-        
-        if (inputActions != null)
-        {
-            inputActions.Player.SelectHotbarSlot1.performed -= OnSelectSlot1;
-            inputActions.Player.SelectHotbarSlot2.performed -= OnSelectSlot2;
-            inputActions.Player.SelectHotbarSlot3.performed -= OnSelectSlot3;
-            inputActions.Player.Disable();
-            inputActions.Dispose();
-        }
+        activeSlotIndex.OnChange -= ActiveSlotChanged;
+        UnsubscribeInput();
+    }
+
+    private void ActiveSlotChanged(int previous, int next, bool asServer)
+    {
+        OnActiveSlotChanged?.Invoke(next);
     }
 
     public override void OnStartServer()
@@ -52,18 +58,60 @@ public class PlayerHotbar : NetworkBehaviour
         }
         activeSlotIndex.Value = 0; 
     }
+
     public override void OnStartClient()
     {
         base.OnStartClient();
-        if (IsOwner)
-        {
-            // Включаем инпут только для нашего игрока
-            inputActions.Player.Enable();
-            inputActions.Player.SelectHotbarSlot1.performed += OnSelectSlot1;
-            inputActions.Player.SelectHotbarSlot2.performed += OnSelectSlot2;
-            inputActions.Player.SelectHotbarSlot3.performed += OnSelectSlot3;
-        }
+        clientStarted = true;
+        RefreshInputSubscriptions();
     }
+
+    public override void OnOwnershipClient(NetworkConnection prevOwner)
+    {
+        base.OnOwnershipClient(prevOwner);
+        RefreshInputSubscriptions();
+    }
+
+    public override void OnStopClient()
+    {
+        clientStarted = false;
+        UnsubscribeInput();
+        base.OnStopClient();
+    }
+
+    private void RefreshInputSubscriptions()
+    {
+        if (!clientStarted || !isActiveAndEnabled || !IsOwner)
+        {
+            UnsubscribeInput();
+            return;
+        }
+
+        if (inputSubscribed)
+            return;
+
+        var actions = playerInput.actions;
+        selectSlot1 = actions.FindAction("Player/SelectHotbarSlot1", true);
+        selectSlot2 = actions.FindAction("Player/SelectHotbarSlot2", true);
+        selectSlot3 = actions.FindAction("Player/SelectHotbarSlot3", true);
+
+        selectSlot1.performed += OnSelectSlot1;
+        selectSlot2.performed += OnSelectSlot2;
+        selectSlot3.performed += OnSelectSlot3;
+        inputSubscribed = true;
+    }
+
+    private void UnsubscribeInput()
+    {
+        if (!inputSubscribed)
+            return;
+
+        selectSlot1.performed -= OnSelectSlot1;
+        selectSlot2.performed -= OnSelectSlot2;
+        selectSlot3.performed -= OnSelectSlot3;
+        inputSubscribed = false;
+    }
+
     private void OnSelectSlot1(InputAction.CallbackContext context) => SetActiveSlotServerRpc(0);
     private void OnSelectSlot2(InputAction.CallbackContext context) => SetActiveSlotServerRpc(1);
     private void OnSelectSlot3(InputAction.CallbackContext context) => SetActiveSlotServerRpc(2);
