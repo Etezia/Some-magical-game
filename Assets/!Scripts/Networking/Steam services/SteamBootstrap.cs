@@ -5,15 +5,24 @@ using static SteamAPIConstants;
 
 public class SteamBootstrap : MonoBehaviour
 {
-    private static SteamBootstrap instance;
+	internal static event System.Action BeforeShutdown;
+	private static SteamBootstrap instance;
+	private static bool isQuitting;
 	private SteamAPIWarningMessageHook_t steamAPIWarningMessageHook;
 
 	private bool isInitialized = false;
 	private static bool everInitialized = false;
 
 	private static SteamBootstrap Instance => 
-		instance == null && !everInitialized ? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>() : instance;
+		instance == null && !isQuitting && !everInitialized ? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>() : instance;
 	public static bool IsInitialized => Instance != null && Instance.isInitialized;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetSessionFlags()
+	{
+		isQuitting = false;
+		everInitialized = false;
+	}
 
 	private void Awake()
 	{
@@ -50,16 +59,28 @@ public class SteamBootstrap : MonoBehaviour
 		}
 	}
 
+	private void OnApplicationQuit()
+	{
+		isQuitting = true;
+	}
+
 	private void OnDestroy()
 	{
-		if (instance == this)
+		if (instance != this)
+			return;
+
+		try
+		{
+			if (isInitialized)
+				BeforeShutdown?.Invoke();
+		}
+		finally
 		{
 			instance = null;
-
-			if(isInitialized)
+			if (isInitialized)
 			{
-				SteamAPI.Shutdown();
 				isInitialized = false;
+				SteamAPI.Shutdown();
 				Debug.Log("Steam API shutdown completed");
 			}
 		}
