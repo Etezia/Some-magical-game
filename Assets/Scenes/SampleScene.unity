@@ -3127,9 +3127,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1969546108}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9bcb56980d72ec24aaa0e2844d1e2fd9, type: 3}
+  m_Script: {fileID: 11500000, guid: bff72a6fb790b7046ad0643c43499953, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveManager
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 2029436989}
+  _networkObjectCache: {fileID: 0}
 --- !u!1 &2015511521
 GameObject:
   m_ObjectHideFlags: 0

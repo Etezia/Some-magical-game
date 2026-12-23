@@ -944,6 +944,7 @@ GameObject:
   - component: {fileID: 6098337058176683360}
   - component: {fileID: 2201659580175068745}
   - component: {fileID: 6090320543741546246}
+  - component: {fileID: 6864914172104127092}
   m_Layer: 3
   m_Name: Player(CC)
   m_TagString: Player
@@ -1363,6 +1364,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 388a1706f40c0a445bfe39e677279c1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHotbar
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8564723833766383635}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &6864914172104127092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6636072680992011002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f908979450a0e2a4b9a02e84fb1b6d97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSaveAdapter
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 8564723833766383635}
   _networkObjectCache: {fileID: 0}
