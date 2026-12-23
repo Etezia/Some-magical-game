@@ -50,9 +50,9 @@ public sealed class LocaleSwitcher : MonoBehaviour
 
     private void OnLocaleChanged(int index)
     {
-        var localeCode = locales[index].Identifier.Code;
-
-        SetLocale(localeCode);
+        var locale = locales[index];
+        LocalizationSettings.SelectedLocale = locale;
+        SettingsStorage.SaveLanguage(locale.Identifier.Code);
     }
 
     public void SetLocale(string localeCode)

@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using static PlayerPrefsKeyManager;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 public class GameSettingsManager : MonoBehaviour
 {
@@ -18,8 +14,6 @@ public class GameSettingsManager : MonoBehaviour
 
     [SerializeField] private bool isFullscreen = true;
     [SerializeField] private Toggle fullscreenModeActivator;
-
-    private SettingsData settingsData;
 
     private void Awake()
     {
@@ -65,32 +59,6 @@ public class GameSettingsManager : MonoBehaviour
         {
             fullscreenModeActivator.isOn = bool.Parse(PlayerPrefs.GetString(FullscreenKey));
         }
-    }
-
-    private IEnumerator Start()
-    {
-        yield return LocalizationSettings.InitializationOperation;
-
-        settingsData = SettingsStorage.Load();
-
-        LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
-    }
-
-    private void OnDestroy()
-    {
-        LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
-    }
-
-    private void OnSelectedLocaleChanged(Locale locale)
-    {
-        if (locale == null)
-        {
-            return;
-        }
-
-        settingsData.language = locale.Identifier.Code;
-
-        SettingsStorage.Save(settingsData);
     }
 
     private void Update()
