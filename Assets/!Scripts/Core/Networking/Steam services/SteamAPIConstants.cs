@@ -1,14 +1,17 @@
 ﻿using UnityEngine;
 
-public class SteamAPIConstants
+namespace Networking
 {
-    public const int SteamAppId = 480;
-    public const string IdFileName = "steam_appid.txt";
+	public class SteamAPIConstants
+	{
+		public const int SteamAppId = 480;
+		public const string IdFileName = "steam_appid.txt";
 
-    public const string GameNameKey = "GameName";
-    public const string GameNameValue = "SomeMagicalGame";
+		public const string GameNameKey = "GameName";
+		public const string GameNameValue = "SomeMagicalGame";
 
-    public const string LobbyNameKey = "LobbyName";
+		public const string LobbyNameKey = "LobbyName";
 
-    public const int MaxLobbyMembers = 2;
+		public const int MaxLobbyMembers = 2;
+	}
 }

@@ -1,9 +1,11 @@
 ﻿using System;
 using UnityEngine;
+using ManagedLifecycle;
+
 using static PlayerPrefsKeyManager;
 
 [RequireComponent(typeof(AudioSource))]
-public class MusicPlayer : MonoBehaviour
+public class MusicPlayer : MonoBehaviour, ITickable
 {
 	public static MusicPlayer Instance { get; private set; }
 
@@ -37,7 +39,11 @@ public class MusicPlayer : MonoBehaviour
 			PlayNextTrack();
 	}
 
-	private void Update()
+	private void OnEnable() => UpdateManager.Register(this);
+
+	private void OnDisable() => UpdateManager.Unregister(this);
+
+	public void Tick(float deltaTime)
 	{
 		if (!musicSource.isPlaying && musicClips != null && musicClips.Length > 0)
 			PlayNextTrack();

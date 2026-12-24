@@ -2,8 +2,9 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Networking;
 
-using static SteamAPIConstants;
+using static Networking.SteamAPIConstants;
 using static ConditionalLogger;
 
 [DefaultExecutionOrder(1)]

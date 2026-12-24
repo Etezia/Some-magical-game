@@ -1,130 +1,133 @@
 ﻿using UnityEngine;
 using Steamworks;
 
-using static SteamAPIConstants;
-
-public class SteamBootstrap : MonoBehaviour
+namespace Networking
 {
-    private static SteamBootstrap instance;
-	private SteamAPIWarningMessageHook_t steamAPIWarningMessageHook;
+	using static SteamAPIConstants;
 
-	private bool isInitialized = false;
-	private static bool everInitialized = false;
-
-	private static SteamBootstrap Instance => 
-		instance == null && !everInitialized ? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>() : instance;
-	public static bool IsInitialized => Instance != null && Instance.isInitialized;
-
-	private void Awake()
+	public class SteamBootstrap : MonoBehaviour
 	{
-		if (instance != null)
-		{
-			Destroy(gameObject);
-			return;
-		}
-		
-		instance = this;
+		private static SteamBootstrap instance;
+		private SteamAPIWarningMessageHook_t steamAPIWarningMessageHook;
 
-		if (!CheckIsLaunchCorrect() || !Initialize())
-		{
-			Destroy(gameObject);
-			return;
-		}
-		
-		everInitialized = true;
-		DontDestroyOnLoad(gameObject);
-	}
+		private bool isInitialized = false;
+		private static bool everInitialized = false;
 
-	private void OnEnable()
-	{
-		if (instance == null)
+		private static SteamBootstrap Instance =>
+			instance == null && !everInitialized ? new GameObject("SteamBootstrap").AddComponent<SteamBootstrap>() : instance;
+		public static bool IsInitialized => Instance != null && Instance.isInitialized;
+
+		private void Awake()
+		{
+			if (instance != null)
+			{
+				Destroy(gameObject);
+				return;
+			}
+
 			instance = this;
 
-		if (!isInitialized)
-			return;
-
-		if (steamAPIWarningMessageHook == null)
-		{
-			steamAPIWarningMessageHook = new SteamAPIWarningMessageHook_t(SteamAPIDebugTextHook);
-			SteamClient.SetWarningMessageHook(steamAPIWarningMessageHook);
-		}
-	}
-
-	private void OnDestroy()
-	{
-		if (instance == this)
-		{
-			instance = null;
-
-			if(isInitialized)
+			if (!CheckIsLaunchCorrect() || !Initialize())
 			{
-				SteamAPI.Shutdown();
-				isInitialized = false;
-				Debug.Log("Steam API shutdown completed");
+				Destroy(gameObject);
+				return;
+			}
+
+			everInitialized = true;
+			DontDestroyOnLoad(gameObject);
+		}
+
+		private void OnEnable()
+		{
+			if (instance == null)
+				instance = this;
+
+			if (!isInitialized)
+				return;
+
+			if (steamAPIWarningMessageHook == null)
+			{
+				steamAPIWarningMessageHook = new SteamAPIWarningMessageHook_t(SteamAPIDebugTextHook);
+				SteamClient.SetWarningMessageHook(steamAPIWarningMessageHook);
 			}
 		}
-	}
 
-	private void Update()
-	{
-		if (!isInitialized)
-			return;
-
-		SteamAPI.RunCallbacks();
-	}
-
-	private bool Initialize()
-	{
-		var initResult = SteamAPI.InitEx(out var outSteamErrMsg);
-
-		if (initResult == ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
-			isInitialized = true;
-		else
-			isInitialized = false;
-
-		if (!isInitialized)
+		private void OnDestroy()
 		{
-			Debug.LogError($"{initResult.ToString()}\n{outSteamErrMsg}", this);
-			Debug.LogError("[Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", this);
-			return false;
+			if (instance == this)
+			{
+				instance = null;
+
+				if (isInitialized)
+				{
+					SteamAPI.Shutdown();
+					isInitialized = false;
+					Debug.Log("Steam API shutdown completed");
+				}
+			}
 		}
 
-		return true;
-	}
-
-	private bool CheckIsLaunchCorrect()
-	{
-		try
+		private void Update()
 		{
-			if (SteamAPI.RestartAppIfNecessary((AppId_t)SteamAppId))
+			if (!isInitialized)
+				return;
+
+			SteamAPI.RunCallbacks();
+		}
+
+		private bool Initialize()
+		{
+			var initResult = SteamAPI.InitEx(out var outSteamErrMsg);
+
+			if (initResult == ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
+				isInitialized = true;
+			else
+				isInitialized = false;
+
+			if (!isInitialized)
 			{
-				Application.Quit();
+				Debug.LogError($"{initResult.ToString()}\n{outSteamErrMsg}", this);
+				Debug.LogError("[Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", this);
 				return false;
 			}
+
+			return true;
 		}
-		catch (System.DllNotFoundException ex)
+
+		private bool CheckIsLaunchCorrect()
 		{
-			Debug.LogError("[Steamworks.NET] Could not load [lib]steam_api.dll/so/dylib. It's likely not in the correct location. Refer to the README for more details.\n" + ex, this);
-			return false;
+			try
+			{
+				if (SteamAPI.RestartAppIfNecessary((AppId_t)SteamAppId))
+				{
+					Application.Quit();
+					return false;
+				}
+			}
+			catch (System.DllNotFoundException ex)
+			{
+				Debug.LogError("[Steamworks.NET] Could not load [lib]steam_api.dll/so/dylib. It's likely not in the correct location. Refer to the README for more details.\n" + ex, this);
+				return false;
+			}
+
+			if (!Packsize.Test())
+			{
+				Debug.LogError("[Steamworks.NET] Packsize Test returned false, the wrong version of Steamworks.NET is being run in this platform.", this);
+				return false;
+			}
+
+			if (!DllCheck.Test())
+			{
+				Debug.LogError("[Steamworks.NET] DllCheck Test returned false, One or more of the Steamworks binaries seems to be the wrong version.", this);
+				return false;
+			}
+
+			return true;
 		}
 
-		if (!Packsize.Test())
+		private static void SteamAPIDebugTextHook(int nSeverity, System.Text.StringBuilder pchDebugText)
 		{
-			Debug.LogError("[Steamworks.NET] Packsize Test returned false, the wrong version of Steamworks.NET is being run in this platform.", this);
-			return false;
+			Debug.LogWarning(pchDebugText);
 		}
-
-		if (!DllCheck.Test())
-		{
-			Debug.LogError("[Steamworks.NET] DllCheck Test returned false, One or more of the Steamworks binaries seems to be the wrong version.", this);
-			return false;
-		}
-
-		return true;
-	}
-
-	private static void SteamAPIDebugTextHook(int nSeverity, System.Text.StringBuilder pchDebugText)
-	{
-		Debug.LogWarning(pchDebugText);
 	}
 }

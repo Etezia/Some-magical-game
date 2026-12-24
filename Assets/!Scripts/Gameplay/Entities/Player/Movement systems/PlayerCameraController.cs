@@ -2,11 +2,12 @@
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using ManagedLifecycle;
 
 using static ConditionalLogger;
 
 [RequireComponent(typeof(NetworkTransform))]
-public class PlayerCameraController : NetworkBehaviour
+public class PlayerCameraController : NetworkBehaviour, ITickable
 {
     [SerializeField] private Transform playerTransform;
 
@@ -45,7 +46,11 @@ public class PlayerCameraController : NetworkBehaviour
 		}
 	}
 
-	private void Update()
+	private void OnEnable() => UpdateManager.Register(this);
+
+	private void OnDisable() => UpdateManager.Unregister(this);
+
+	public void Tick(float deltaTime)
 	{
 		var inputMouseVector = rotateCameraAction.ReadValue<Vector2>();
 

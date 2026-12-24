@@ -1,182 +1,184 @@
 ﻿using Steamworks;
 using System;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
-using static SteamAPIConstants;
-
-public class SteamLobbyManager : MonoBehaviour
+namespace Networking
 {
-	private CSteamID currLobbySteamId;
-	private string currLobbyName = null;
+	using static SteamAPIConstants;
 
-	private CallResult<LobbyCreated_t> lobbyCreated;
-	private CallResult<LobbyEnter_t> lobbyJoined;
-	private CallResult<LobbyMatchList_t> lobbyListRecieved;
-
-	#region static events
-
-	public static event Action<CSteamID> CreateLobbySuccess;
-	public static event Action CreateLobbyFailed;
-	public static event Action<CSteamID> JoinLobbySuccess;
-	public static event Action JoinLobbyFailed;
-	public static event Action<LobbyMatchList_t> LobbyListRecieved;
-	public static event Action LobbyLeft;
-
-	#endregion
-
-	private void Awake()
+	public class SteamLobbyManager : MonoBehaviour
 	{
-		if (SteamBootstrap.IsInitialized)
+		private CSteamID currLobbySteamId;
+		private string currLobbyName = null;
+
+		private CallResult<LobbyCreated_t> lobbyCreated;
+		private CallResult<LobbyEnter_t> lobbyJoined;
+		private CallResult<LobbyMatchList_t> lobbyListRecieved;
+
+		#region static events
+
+		public static event Action<CSteamID> CreateLobbySuccess;
+		public static event Action CreateLobbyFailed;
+		public static event Action<CSteamID> JoinLobbySuccess;
+		public static event Action JoinLobbyFailed;
+		public static event Action<LobbyMatchList_t> LobbyListRecieved;
+		public static event Action LobbyLeft;
+
+		#endregion
+
+		private void Awake()
 		{
-			lobbyCreated = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
-			lobbyJoined = CallResult<LobbyEnter_t>.Create(OnLobbyJoin);
-			lobbyListRecieved = CallResult<LobbyMatchList_t>.Create(OnLobbyListRecieved);
-			print("meow");
+			if (SteamBootstrap.IsInitialized)
+			{
+				lobbyCreated = CallResult<LobbyCreated_t>.Create(OnLobbyCreated);
+				lobbyJoined = CallResult<LobbyEnter_t>.Create(OnLobbyJoin);
+				lobbyListRecieved = CallResult<LobbyMatchList_t>.Create(OnLobbyListRecieved);
+				print("meow");
+			}
+
+			currLobbySteamId = CSteamID.Nil;
 		}
 
-		currLobbySteamId = CSteamID.Nil;
-	}
-
-	private void OnDestroy()
-	{
-		lobbyCreated?.Dispose();
-		lobbyJoined?.Dispose();
-		lobbyListRecieved?.Dispose();
-	}
-
-	public void GetTestLobbiesList()
-	{
-		GetLobbyList();
-	}
-
-	public void CreateLobby(ELobbyType lobbyType = ELobbyType.k_ELobbyTypePublic, int maxMemebers = MaxLobbyMembers, string lobbyName = "")
-	{
-		if (!SteamBootstrap.IsInitialized)
+		private void OnDestroy()
 		{
-			Debug.LogError("SteamBootstrap is not initialized.", this);
-			return;
+			lobbyCreated?.Dispose();
+			lobbyJoined?.Dispose();
+			lobbyListRecieved?.Dispose();
 		}
 
-		if (lobbyCreated.IsActive() || lobbyJoined.IsActive() || currLobbySteamId != CSteamID.Nil)
+		public void GetTestLobbiesList()
 		{
-			Debug.Log("Creation already in process or player joined lobby", this);
-			return;
+			GetLobbyList();
 		}
 
-		lobbyName = lobbyName.Trim();
-
-		if (lobbyName == "")
-			lobbyName = SteamFriends.GetPersonaName();
-
-		var createLobbyCall = SteamMatchmaking.CreateLobby(lobbyType, maxMemebers);
-		currLobbyName = lobbyName;
-
-		lobbyCreated.Set(createLobbyCall);
-	}
-
-	private void OnLobbyCreated(LobbyCreated_t callResult, bool ioFailure)
-	{
-		if (ioFailure || callResult.m_eResult != EResult.k_EResultOK)
+		public void CreateLobby(ELobbyType lobbyType = ELobbyType.k_ELobbyTypePublic, int maxMemebers = MaxLobbyMembers, string lobbyName = "")
 		{
-			Debug.LogError($"Lobby creation failed.\n{callResult.m_eResult}", this);
-			CreateLobbyFailed?.Invoke();
-			return;
+			if (!SteamBootstrap.IsInitialized)
+			{
+				Debug.LogError("SteamBootstrap is not initialized.", this);
+				return;
+			}
+
+			if (lobbyCreated.IsActive() || lobbyJoined.IsActive() || currLobbySteamId != CSteamID.Nil)
+			{
+				Debug.Log("Creation already in process or player joined lobby", this);
+				return;
+			}
+
+			lobbyName = lobbyName.Trim();
+
+			if (lobbyName == "")
+				lobbyName = SteamFriends.GetPersonaName();
+
+			var createLobbyCall = SteamMatchmaking.CreateLobby(lobbyType, maxMemebers);
+			currLobbyName = lobbyName;
+
+			lobbyCreated.Set(createLobbyCall);
 		}
 
-		if (currLobbyName == null)
-			Debug.LogError("Lobby name not assigned", this);
-
-		currLobbySteamId = new(callResult.m_ulSteamIDLobby);
-		SteamMatchmaking.SetLobbyData(currLobbySteamId, GameNameKey, GameNameValue);
-		SteamMatchmaking.SetLobbyData(currLobbySteamId, LobbyNameKey, currLobbyName);
-
-		CreateLobbySuccess?.Invoke(currLobbySteamId);
-		JoinLobbySuccess?.Invoke(currLobbySteamId);
-
-		print($"Created lobby with id: {callResult.m_ulSteamIDLobby}");
-	}
-
-	public void GetLobbyList(string name = "", bool hasPassword = false) // not fully completed
-	{
-		if (!SteamBootstrap.IsInitialized)
+		private void OnLobbyCreated(LobbyCreated_t callResult, bool ioFailure)
 		{
-			Debug.LogError("SteamBootstrap is not initialized.");
-			return;
+			if (ioFailure || callResult.m_eResult != EResult.k_EResultOK)
+			{
+				Debug.LogError($"Lobby creation failed.\n{callResult.m_eResult}", this);
+				CreateLobbyFailed?.Invoke();
+				return;
+			}
+
+			if (currLobbyName == null)
+				Debug.LogError("Lobby name not assigned", this);
+
+			currLobbySteamId = new(callResult.m_ulSteamIDLobby);
+			SteamMatchmaking.SetLobbyData(currLobbySteamId, GameNameKey, GameNameValue);
+			SteamMatchmaking.SetLobbyData(currLobbySteamId, LobbyNameKey, currLobbyName);
+
+			CreateLobbySuccess?.Invoke(currLobbySteamId);
+			JoinLobbySuccess?.Invoke(currLobbySteamId);
+
+			print($"Created lobby with id: {callResult.m_ulSteamIDLobby}");
 		}
 
-		if (lobbyListRecieved.IsActive())
-			return;
-
-		name = name.Trim();
-
-		SteamMatchmaking.AddRequestLobbyListStringFilter(GameNameKey, GameNameValue, ELobbyComparison.k_ELobbyComparisonEqual);
-
-		if (name != "")
-			SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyNameKey, name, ELobbyComparison.k_ELobbyComparisonEqual);
-
-		var getLobbiesCall = SteamMatchmaking.RequestLobbyList();
-
-		lobbyListRecieved.Set(getLobbiesCall);
-		Debug.Log("Lobbies list requested");
-	}
-
-	private void OnLobbyListRecieved(LobbyMatchList_t lobbyList, bool ioFailure) // not fully completed
-	{
-		for (var i = 0; i < lobbyList.m_nLobbiesMatching; i++)
+		public void GetLobbyList(string name = "", bool hasPassword = false) // not fully completed
 		{
-			print($"Exisiting lobby: {SteamMatchmaking.GetLobbyData(SteamMatchmaking.GetLobbyByIndex(i), LobbyNameKey)}");
-		}
-	}
+			if (!SteamBootstrap.IsInitialized)
+			{
+				Debug.LogError("SteamBootstrap is not initialized.");
+				return;
+			}
 
-	public void JoinLobby(CSteamID lobbySteamId)
-	{
-		if (!SteamBootstrap.IsInitialized)
-		{
-			Debug.LogError("SteamBootstrap is not initialized.");
-			return;
+			if (lobbyListRecieved.IsActive())
+				return;
+
+			name = name.Trim();
+
+			SteamMatchmaking.AddRequestLobbyListStringFilter(GameNameKey, GameNameValue, ELobbyComparison.k_ELobbyComparisonEqual);
+
+			if (name != "")
+				SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyNameKey, name, ELobbyComparison.k_ELobbyComparisonEqual);
+
+			var getLobbiesCall = SteamMatchmaking.RequestLobbyList();
+
+			lobbyListRecieved.Set(getLobbiesCall);
+			Debug.Log("Lobbies list requested");
 		}
 
-		if (lobbyJoined.IsActive() || lobbyCreated.IsActive() || currLobbySteamId != CSteamID.Nil)
+		private void OnLobbyListRecieved(LobbyMatchList_t lobbyList, bool ioFailure) // not fully completed
 		{
-			Debug.Log("Joining already in process or player joined lobby", this);
-			return;
+			for (var i = 0; i < lobbyList.m_nLobbiesMatching; i++)
+			{
+				print($"Exisiting lobby: {SteamMatchmaking.GetLobbyData(SteamMatchmaking.GetLobbyByIndex(i), LobbyNameKey)}");
+			}
 		}
 
-		var joinLobbyCall = SteamMatchmaking.JoinLobby(lobbySteamId);
-
-		lobbyJoined.Set(joinLobbyCall);
-	}
-
-	private void OnLobbyJoin(LobbyEnter_t callResult, bool ioFailure)
-	{
-		var enterResponse = (EChatRoomEnterResponse)callResult.m_EChatRoomEnterResponse;
-
-		if (ioFailure || enterResponse != EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+		public void JoinLobby(CSteamID lobbySteamId)
 		{
-			Debug.LogError($"Lobby joining failed.\n{enterResponse}", this);
-			JoinLobbyFailed?.Invoke();
-			return;
+			if (!SteamBootstrap.IsInitialized)
+			{
+				Debug.LogError("SteamBootstrap is not initialized.");
+				return;
+			}
+
+			if (lobbyJoined.IsActive() || lobbyCreated.IsActive() || currLobbySteamId != CSteamID.Nil)
+			{
+				Debug.Log("Joining already in process or player joined lobby", this);
+				return;
+			}
+
+			var joinLobbyCall = SteamMatchmaking.JoinLobby(lobbySteamId);
+
+			lobbyJoined.Set(joinLobbyCall);
 		}
 
-		currLobbySteamId = new(callResult.m_ulSteamIDLobby);
-
-		JoinLobbySuccess?.Invoke(currLobbySteamId);
-	}
-
-	public void LeaveLobby()
-	{
-		if (currLobbySteamId == CSteamID.Nil)
+		private void OnLobbyJoin(LobbyEnter_t callResult, bool ioFailure)
 		{
-			Debug.LogError("Player already not in lobby", this);
-			return;
+			var enterResponse = (EChatRoomEnterResponse)callResult.m_EChatRoomEnterResponse;
+
+			if (ioFailure || enterResponse != EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+			{
+				Debug.LogError($"Lobby joining failed.\n{enterResponse}", this);
+				JoinLobbyFailed?.Invoke();
+				return;
+			}
+
+			currLobbySteamId = new(callResult.m_ulSteamIDLobby);
+
+			JoinLobbySuccess?.Invoke(currLobbySteamId);
 		}
 
-		SteamMatchmaking.SetLobbyJoinable(currLobbySteamId, false);
+		public void LeaveLobby()
+		{
+			if (currLobbySteamId == CSteamID.Nil)
+			{
+				Debug.LogError("Player already not in lobby", this);
+				return;
+			}
 
-		SteamMatchmaking.LeaveLobby(currLobbySteamId);
-		currLobbySteamId = CSteamID.Nil;
+			SteamMatchmaking.SetLobbyJoinable(currLobbySteamId, false);
 
-		LobbyLeft?.Invoke();
+			SteamMatchmaking.LeaveLobby(currLobbySteamId);
+			currLobbySteamId = CSteamID.Nil;
+
+			LobbyLeft?.Invoke();
+		}
 	}
 }

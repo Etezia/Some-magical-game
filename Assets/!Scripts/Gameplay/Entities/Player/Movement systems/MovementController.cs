@@ -4,11 +4,12 @@ using UnityEngine.InputSystem;
 using FishNet.Object;
 using FishNet.Component.Transforming;
 using FishNet.Connection;
+using ManagedLifecycle;
 
 using static ConditionalLogger;
 
 [RequireComponent(typeof(CharacterController), typeof(NetworkTransform), typeof(PlayerInput))]
-public class MovementController : NetworkBehaviour
+public class MovementController : NetworkBehaviour, ITickable
 {
 	[SerializeField] private CharacterController charController;
 	[SerializeField] private CharacterMovementData movementData;
@@ -65,7 +66,11 @@ public class MovementController : NetworkBehaviour
 		UnsubscribeFromInputActions();
 	}
 
-	private void Update()
+	private void OnEnable() => UpdateManager.Register(this);
+
+	private void OnDisable() => UpdateManager.Unregister(this);
+
+	public void Tick(float deltaTime)
 	{
 		if (!IsOwner)
 			return;

@@ -1,96 +1,99 @@
 ﻿using UnityEngine;
 
-using static ConditionalLogger;
-
-[DefaultExecutionOrder(int.MinValue)]
-public class NetworkInstanceHolder : MonoBehaviour
+namespace Networking
 {
-	private static NetworkInstanceHolder instance;
-
-	[SerializeField] private SteamLobbyManager m_steamLobbyManager;
-	[SerializeField] private LobbyConnectionManager m_lobbyConnectionManager;
-
-	public static SteamLobbyManager steamLobbyManager 
-	{ 
-		get {
-			if (instance == null)
-			{
-				Debug.LogError("NetworkInstanceManager is not inintialized");
-				return null;
-			}
-
-			if (instance.m_steamLobbyManager == null)
-				Debug.LogError("SteamLobbyManager is not inintialized");
-
-			return instance.m_steamLobbyManager;
-		}
-	}
-
-	public static LobbyConnectionManager lobbyConnectionManager
+	[DefaultExecutionOrder(int.MinValue)]
+	public class NetworkInstanceHolder : MonoBehaviour
 	{
-		get {
-			if (instance == null)
-			{
-				Debug.LogError("NetworkInstanceManager is not inintialized");
-				return null;
-			}
+		private static NetworkInstanceHolder instance;
 
-			if (instance.m_lobbyConnectionManager == null)
-				Debug.LogError("LobbyConnectionManager is not inintialized");
+		[SerializeField] private SteamLobbyManager m_steamLobbyManager;
+		[SerializeField] private LobbyConnectionManager m_lobbyConnectionManager;
 
-			return instance.m_lobbyConnectionManager;
-		}
-	}
-
-	private void Awake()
-	{
-		if (instance != null)
+		public static SteamLobbyManager steamLobbyManager
 		{
-			Destroy(gameObject);
-			return;
+			get
+			{
+				if (instance == null)
+				{
+					Debug.LogError("NetworkInstanceManager is not inintialized");
+					return null;
+				}
+
+				if (instance.m_steamLobbyManager == null)
+					Debug.LogError("SteamLobbyManager is not inintialized");
+
+				return instance.m_steamLobbyManager;
+			}
 		}
 
-		instance = this;
+		public static LobbyConnectionManager lobbyConnectionManager
+		{
+			get
+			{
+				if (instance == null)
+				{
+					Debug.LogError("NetworkInstanceManager is not inintialized");
+					return null;
+				}
 
-		CheckAndSetupComponents();
+				if (instance.m_lobbyConnectionManager == null)
+					Debug.LogError("LobbyConnectionManager is not inintialized");
 
-		DontDestroyOnLoad(gameObject);		
-	}
+				return instance.m_lobbyConnectionManager;
+			}
+		}
 
-	private void OnEnable()
-	{
-		if (instance  == null)
+		private void Awake()
+		{
+			if (instance != null)
+			{
+				Destroy(gameObject);
+				return;
+			}
+
 			instance = this;
-	}
 
-	private void OnDestroy()
-	{
-		if (instance == this)
-			instance = null;
-	}
+			CheckAndSetupComponents();
 
-	private void Reset() => CheckAndSetupComponents();
-
-	private void CheckAndSetupComponents()
-	{
-		if (m_steamLobbyManager == null)
-		{
-			var slobbyManager = gameObject.GetComponentInChildren<SteamLobbyManager>();
-
-			if (slobbyManager == null)
-				Debug.LogError("SteamLobbyManager doesn't exist on scene", this);
-			else
-				m_steamLobbyManager = slobbyManager;
+			DontDestroyOnLoad(gameObject);
 		}
 
-		if (m_lobbyConnectionManager == null)
+		private void OnEnable()
 		{
-			var lConnectionManager = gameObject.GetComponentInChildren<LobbyConnectionManager>();
+			if (instance == null)
+				instance = this;
+		}
 
-			if (lConnectionManager == null)
-				Debug.LogError("LobbyConnectionManager doesn't exist on scene", this);
-			else
-				m_lobbyConnectionManager = lConnectionManager;
+		private void OnDestroy()
+		{
+			if (instance == this)
+				instance = null;
+		}
+
+		private void Reset() => CheckAndSetupComponents();
+
+		private void CheckAndSetupComponents()
+		{
+			if (m_steamLobbyManager == null)
+			{
+				var slobbyManager = gameObject.GetComponentInChildren<SteamLobbyManager>();
+
+				if (slobbyManager == null)
+					Debug.LogError("SteamLobbyManager doesn't exist on scene", this);
+				else
+					m_steamLobbyManager = slobbyManager;
+			}
+
+			if (m_lobbyConnectionManager == null)
+			{
+				var lConnectionManager = gameObject.GetComponentInChildren<LobbyConnectionManager>();
+
+				if (lConnectionManager == null)
+					Debug.LogError("LobbyConnectionManager doesn't exist on scene", this);
+				else
+					m_lobbyConnectionManager = lConnectionManager;
+			}
 		}
 	}
 }
