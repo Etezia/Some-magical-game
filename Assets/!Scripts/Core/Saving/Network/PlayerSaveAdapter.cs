@@ -1,6 +1,8 @@
-using FishNet.Connection;
+﻿using FishNet.Connection;
 using FishNet.Object;
 using UnityEngine;
+
+using static ConditionalLogger;
 
 /// <summary>
 /// Состояние одного игрока для системы сохранений.
@@ -29,7 +31,7 @@ public sealed class PlayerSaveAdapter : NetworkBehaviour
 
         if (SaveManager.Instance == null)
         {
-            Debug.LogError("[PlayerSaveAdapter] На сцене нет SaveManager.", this);
+            ErrorLog("SaveManager is not initialized", this);
             return;
         }
 

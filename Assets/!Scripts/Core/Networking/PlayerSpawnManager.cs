@@ -4,6 +4,8 @@ using FishNet.Connection;
 using FishNet.Managing;
 using System.Collections.Generic;
 
+using static ConditionalLogger;
+
 public class PlayerSpawnManager : NetworkBehaviour
 {
     [SerializeField] private NetworkObject playerPrefab;
@@ -28,7 +30,7 @@ public class PlayerSpawnManager : NetworkBehaviour
 	{
 		if (playerPrefab == null)
 		{
-			Debug.Log("Player prefab isn't assigned");
+			MsgLog("Player prefab isn't assigned");
 			return;
 		}
 
@@ -48,6 +50,6 @@ public class PlayerSpawnManager : NetworkBehaviour
 	private void CheckForComponentReferences()
 	{
 		if (playerPrefab == null)
-			Debug.Log("Player prefab isn't assigned");
+			MsgLog("Player prefab isn't assigned");
 	}
 }

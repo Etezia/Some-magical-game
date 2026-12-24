@@ -4,6 +4,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+using static ConditionalLogger;
+
 public class MainMenuUI : MonoBehaviour
 {
 	[SerializeField] private GameObject menuButtonsPanel;
@@ -72,13 +74,11 @@ public class MainMenuUI : MonoBehaviour
 	private void CheckReferences()
 	{
 		if (createLobbyPanel == null)
-			Debug.LogWarning("CreateLobbyPanel not assigned", this);
+			WarningLog("CreateLobbyPanel not assigned", this);
 		if (joinLobbyPanel == null)
-			Debug.LogWarning("JoinLobbyPanel not assigned", this);
+			WarningLog("JoinLobbyPanel not assigned", this);
 
 		if (gameMenuManager == null)
-			Debug.LogError("GameMenuManager not assigned", this);
-		//if (musicPlayer == null)
-		//	Debug.LogError("MusicPlayer not assigned", this);
+			ErrorLog("GameMenuManager not assigned", this);
 	}
 }

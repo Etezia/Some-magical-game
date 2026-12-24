@@ -3,6 +3,8 @@ using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+using static ConditionalLogger;
+
 [RequireComponent(typeof(NetworkTransform))]
 public class PlayerCameraController : NetworkBehaviour
 {
@@ -57,10 +59,10 @@ public class PlayerCameraController : NetworkBehaviour
 	private void CheckForComponentReferences()
 	{
 		if (playerTransform == null)
-			Debug.Log("Playr transform is null");
+			MsgLog("Playr transform is null");
 		if (inputSystem == null)
-			Debug.Log("Input system is null");
+			MsgLog("Input system is null");
 		if (playerCamera == null)
-			Debug.Log("Player camera is null");
+			MsgLog("Player camera is null");
 	}
 }

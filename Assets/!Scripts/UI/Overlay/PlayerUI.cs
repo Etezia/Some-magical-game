@@ -3,6 +3,8 @@ using FishNet.Object;
 using UnityEngine;
 using UnityEngine.UI;
 
+using static ConditionalLogger;
+
 public class PlayerUI : NetworkBehaviour
 {
     [SerializeField] private GameObject playerCanvas;
@@ -82,6 +84,6 @@ public class PlayerUI : NetworkBehaviour
 	private void CheckForComponentReferences()
 	{
 		if (playerCanvas == null)
-			Debug.Log($"Playr canvas is null in PlayerUI at player {this.OwnerId}");
+			MsgLog($"Playr canvas is null in PlayerUI at player {this.OwnerId}");
 	}
 }

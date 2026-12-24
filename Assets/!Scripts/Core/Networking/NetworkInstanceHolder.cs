@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 
+using static ConditionalLogger;
+
 [DefaultExecutionOrder(int.MinValue)]
 public class NetworkInstanceHolder : MonoBehaviour
 {

@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 using static SteamAPIConstants;
+using static ConditionalLogger;
 
 [DefaultExecutionOrder(1)]
 public class LobbyManagerUI : MonoBehaviour
@@ -16,7 +17,7 @@ public class LobbyManagerUI : MonoBehaviour
 	[SerializeField] private GameObject currentLobbyPanel;
 
 	[SerializeField] private Button createLobbyButton;
-	[SerializeField] private Button joinLobbyButton; //only for debug
+	[SerializeField] private Button joinLobbyButton;
 
 	[SerializeField] private Button cancelLobbyCreationButton;
 	[SerializeField] private Button exitLobbiesListButton;
@@ -105,7 +106,7 @@ public class LobbyManagerUI : MonoBehaviour
 	private void OnCreateLobbyFailed()
 	{
 		cancelLobbyCreationButton.interactable = true;
-		Debug.LogError("Create lobby failed", this);
+		ErrorLog("Create lobby failed", this);
 	}
 
 	private void OnJoinLobbySuccess(CSteamID lobbySteamId)
@@ -124,14 +125,14 @@ public class LobbyManagerUI : MonoBehaviour
 	{
 		exitLobbiesListButton.interactable = true;
 
-		Debug.LogError("Join lobby failed", this);
+		ErrorLog("Join lobby failed", this);
 	}
 
 	private void OnAuthentificationFailed()
 	{
 		exitLobbiesListButton.interactable = true;
 
-		Debug.LogError("Authentification failed", this);
+		ErrorLog("Authentification failed", this);
 	}
 
 	private void OnLobbyLeft()
@@ -152,35 +153,35 @@ public class LobbyManagerUI : MonoBehaviour
 	private void CheckReferences()
 	{
 		if (steamLobbyManager == null)
-			Debug.LogError("SteamLobbyManager not assigned", this);		 
+			ErrorLog("SteamLobbyManager not assigned", this);		 
 
 		if (menuButtonsPanel == null)
-			Debug.LogWarning("MenuButtonsPanel not assigned", this);
+			WarningLog("MenuButtonsPanel not assigned", this);
 		if (createLobbyPanel == null)
-			Debug.LogWarning("CreateLobbyPanel not assigned", this);
+			WarningLog("CreateLobbyPanel not assigned", this);
 		if (joinLobbyPanel == null)
-			Debug.LogWarning("JoinLobbyPanel not assigned", this);
+			WarningLog("JoinLobbyPanel not assigned", this);
 		if (currentLobbyPanel == null)
-			Debug.LogWarning("LobbyPanel not assigned", this);
+			WarningLog("LobbyPanel not assigned", this);
 
 		if (createLobbyButton == null)
-			Debug.LogWarning("CreateLobbyButton not assigned", this);
+			WarningLog("CreateLobbyButton not assigned", this);
 		if (joinLobbyButton == null)
-			Debug.LogWarning("JoinLobbyButton not assigned", this);
+			WarningLog("JoinLobbyButton not assigned", this);
 
 		if (cancelLobbyCreationButton == null)
-			Debug.LogWarning("CancelLobbyCreationButton not assigned", this);
+			WarningLog("CancelLobbyCreationButton not assigned", this);
 		if (exitLobbiesListButton == null)
-			Debug.LogWarning("ExitLobbiesListButton not assigned", this);
+			WarningLog("ExitLobbiesListButton not assigned", this);
 		if (exitLobbyButton == null)
-			Debug.LogWarning("ExitLobbyButton not assigned", this);
+			WarningLog("ExitLobbyButton not assigned", this);
 
 		if (createLobbyNameField == null)
-			Debug.LogWarning("CreateLobbyNameField not assigned", this);
+			WarningLog("CreateLobbyNameField not assigned", this);
 		if (requiredLobbyIdField == null)
-			Debug.LogWarning("RequiredLobbyIdField not assigned", this);
+			WarningLog("RequiredLobbyIdField not assigned", this);
 
 		if (currLobbyName == null)
-			Debug.LogWarning("CurrLobbyNameText not assigned", this);
+			WarningLog("CurrLobbyNameText not assigned", this);
 	}
 }

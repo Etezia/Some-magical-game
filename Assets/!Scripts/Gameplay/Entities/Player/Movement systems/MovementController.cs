@@ -5,6 +5,8 @@ using FishNet.Object;
 using FishNet.Component.Transforming;
 using FishNet.Connection;
 
+using static ConditionalLogger;
+
 [RequireComponent(typeof(CharacterController), typeof(NetworkTransform), typeof(PlayerInput))]
 public class MovementController : NetworkBehaviour
 {
@@ -221,13 +223,13 @@ public class MovementController : NetworkBehaviour
 	private void CheckForComponentReferences()
 	{
 		if (moveAction == null)
-			Debug.Log("No input action for move");
+			MsgLog("No input action for move");
 		if (runAction == null)
-			Debug.Log("No input action for run");
+			MsgLog("No input action for run");
 		if (crouchAction == null)
-			Debug.Log("No input action for crouch");
+			MsgLog("No input action for crouch");
 		if (jumpAction == null)
-			Debug.Log("No input action for jump");
+			MsgLog("No input action for jump");
 	}
 
 

@@ -1,9 +1,11 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using FishNet;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+
+using static ConditionalLogger;
 
 /// <summary>
 /// Локальное игровое меню владельца персонажа.
@@ -52,7 +54,7 @@ public sealed class InGameMenu : MonoBehaviour
         toggleAction = playerInput.actions.FindAction(ToggleActionName, false);
         if (toggleAction == null)
         {
-            Debug.LogError($"[InGameMenu] Не найдено действие '{ToggleActionName}'.", this);
+            Debug.LogError($"Action not found '{ToggleActionName}'.", this);
         }
 
         menuRoot.SetActive(false);
@@ -75,11 +77,9 @@ public sealed class InGameMenu : MonoBehaviour
 
     private void Start()
     {
-        // Подписка здесь, а не в OnEnable: префаб игрока может включиться раньше,
-        // чем SaveManager сцены выставит Instance. К Start все Awake уже выполнены.
         if (SaveManager.Instance == null)
         {
-            Debug.LogError("[InGameMenu] SaveManager не найден: статусы сохранения показываться не будут.", this);
+            ErrorLog("SaveManager not found.", this);
             return;
         }
 
@@ -94,14 +94,12 @@ public sealed class InGameMenu : MonoBehaviour
         if (toggleAction != null)
             toggleAction.performed -= OnTogglePerformed;
 
-        // Если объект отключился при открытом меню, возвращаем ввод и курсор.
         if (isOpen)
             Close();
     }
 
     private void OnDestroy()
     {
-        // Отписываемся, чтобы SaveManager не вызывал методы уничтоженного меню.
         if (SaveManager.Instance == null)
             return;
 
@@ -113,7 +111,6 @@ public sealed class InGameMenu : MonoBehaviour
 
     private void OnTogglePerformed(InputAction.CallbackContext context)
     {
-        // PlayerInput включён только у владельца (см. MovementController.OnStartClient).
         if (!playerInput.enabled)
             return;
 
@@ -136,7 +133,6 @@ public sealed class InGameMenu : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // Сохранение и загрузка доступны только Host.
         var canUseSaves = InstanceFinder.IsServerStarted;
         saveButton.gameObject.SetActive(canUseSaves);
         loadButton.gameObject.SetActive(canUseSaves);
@@ -178,7 +174,6 @@ public sealed class InGameMenu : MonoBehaviour
         {
             foreach (var action in actionMap.actions)
             {
-                // Клавиша меню должна продолжать работать, иначе меню нельзя закрыть.
                 if (action == toggleAction || !action.enabled)
                     continue;
 
@@ -206,11 +201,11 @@ public sealed class InGameMenu : MonoBehaviour
         SaveManager.Instance.LoadGame();
     }
 
-    private void SaveCompleted() => SetStatus("Сохранено.");
+    private void SaveCompleted() => SetStatus("Saved.");
 
     private void SaveFailed(string message) => SetStatus(message);
 
-    private void LoadCompleted() => SetStatus("Загружено.");
+    private void LoadCompleted() => SetStatus("Loaded.");
 
     private void LoadFailed(string message) => SetStatus(message);
 

@@ -2,6 +2,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+using static ConditionalLogger;
+
 [RequireComponent(typeof(PlayerInput))]
 public class EquipmentManager : NetworkBehaviour
 {
@@ -42,6 +44,6 @@ public class EquipmentManager : NetworkBehaviour
 	private void CheckForComponentReferences()
 	{
 		if (mainCastAction == null)
-			Debug.Log("No input action for main cast");
+			MsgLog("No input action for main cast");
 	}
 }

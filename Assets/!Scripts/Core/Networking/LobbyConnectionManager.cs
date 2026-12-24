@@ -3,6 +3,7 @@ using Steamworks;
 using System;
 using UnityEngine;
 
+using static ConditionalLogger;
 using static FishNet.InstanceFinder;
 
 public class LobbyConnectionManager : MonoBehaviour
@@ -91,7 +92,7 @@ public class LobbyConnectionManager : MonoBehaviour
 			var isClientStopped = ClientManager.StopConnection();
 
 			if (isClientStopped)
-				Debug.Log("Client connection stopped");
+				MsgLog("Client connection stopped");
 			else
 				Debug.LogWarning("Client connection isn't stopped");
 		}
@@ -102,7 +103,7 @@ public class LobbyConnectionManager : MonoBehaviour
 			var isServerStopped = ServerManager.StopConnection(true);
 
 			if (isServerStopped)
-				Debug.Log("Host left the session");
+				MsgLog("Host left the session");
 			else
 				Debug.LogWarning("Server isn't stopped");
 		}
@@ -147,7 +148,7 @@ public class LobbyConnectionManager : MonoBehaviour
 				isAuthenticated = false;
 				ConnectionDropped?.Invoke();
 
-				Debug.Log("Client connection dropped", this);
+				MsgLog("Client connection dropped", this);
 			}
 			else
 			{

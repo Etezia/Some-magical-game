@@ -1,7 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using FishNet.Object;
 using UnityEngine;
+
+using static ConditionalLogger;
 
 /// <summary>
 /// Сохранение и загрузка сессии на стороне Host. Лежит на отдельном объекте сцены.
@@ -24,13 +26,9 @@ public sealed class SaveManager : NetworkBehaviour
 
     private void Awake()
     {
-        // Второй SaveManager не должен молча заменить первый.
         if (Instance != null && Instance != this)
         {
-            Debug.LogError(
-                "[SaveManager] В сцене должен быть только один SaveManager. " +
-                "Этот экземпляр не будет использоваться.",
-                this);
+            Destroy(this.gameObject);
             return;
         }
 
@@ -55,14 +53,14 @@ public sealed class SaveManager : NetworkBehaviour
     {
         if (!IsServerInitialized)
         {
-            ReportSaveFailure("Сохранять может только Host.");
+            ReportSaveFailure("Only Host can perform saves.");
             return;
         }
 
         var host = GetCurrentState(PlayerSlotIds.Host);
         if (host == null)
         {
-            ReportSaveFailure("Нет данных игрока Host.");
+            ReportSaveFailure("No player data for Host.");
             return;
         }
 
@@ -90,7 +88,7 @@ public sealed class SaveManager : NetworkBehaviour
         }
         catch (Exception exception)
         {
-            ReportSaveFailure($"Не удалось записать сохранение: {exception.Message}");
+            ReportSaveFailure($"Save failed: {exception.Message}");
             return;
         }
 
@@ -101,7 +99,7 @@ public sealed class SaveManager : NetworkBehaviour
     {
         if (!IsServerInitialized)
         {
-            ReportLoadFailure("Загружать может только Host.");
+            ReportLoadFailure("Only Host can perform saves.");
             return;
         }
 
@@ -114,7 +112,7 @@ public sealed class SaveManager : NetworkBehaviour
         if (data.scenePath != gameObject.scene.path)
         {
             ReportLoadFailure(
-                $"Сохранение от сцены '{data.scenePath}', сейчас открыта '{gameObject.scene.path}'.");
+                $"Save in scene '{data.scenePath}', '{gameObject.scene.path}' now opened.");
             return;
         }
 
@@ -144,9 +142,7 @@ public sealed class SaveManager : NetworkBehaviour
 
         if (activePlayers.ContainsKey(player.PlayerId))
         {
-            Debug.LogError(
-                $"[SaveManager] Слот '{player.PlayerId}' уже занят. Игрок не будет сохраняться.",
-                player);
+            ErrorLog("Player wasn't registered", player);
             return false;
         }
 
@@ -164,9 +160,8 @@ public sealed class SaveManager : NetworkBehaviour
         // Его снимок устарел, поэтому не записываем ничего.
         if (!activePlayers.TryGetValue(player.PlayerId, out var current) || current != player)
         {
-            Debug.LogWarning(
-                $"[SaveManager] Адаптер слота '{player.PlayerId}' больше не владеет слотом. " +
-                "Снимок проигнорирован.",
+            WarningLog(
+                $"[SaveManager] Sloth adapter '{player.PlayerId}' isn't owns the slot anymore.",
                 this);
             return;
         }
@@ -187,13 +182,13 @@ public sealed class SaveManager : NetworkBehaviour
 
     private void ReportSaveFailure(string message)
     {
-        Debug.LogError($"[SaveManager] {message}", this);
+        ErrorLog($"[SaveManager] {message}", this);
         SaveFailed?.Invoke(message);
     }
 
     private void ReportLoadFailure(string message)
     {
-        Debug.LogError($"[SaveManager] {message}", this);
+        ErrorLog($"[SaveManager] {message}", this);
         LoadFailed?.Invoke(message);
     }
 }

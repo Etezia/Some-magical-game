@@ -35,7 +35,7 @@ public class EntityHealth : NetworkBehaviour
 	public void GetDamage(float value)
 	{
 		CurrHealth -= value;
-		Debug.Log(CurrHealth);
+
 		if (CurrHealth <= 0)
 		{
 			EntityDestroyed?.Invoke();

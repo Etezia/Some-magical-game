@@ -93,15 +93,6 @@ public class GameSettingsManager : MonoBehaviour
         SettingsStorage.Save(settingsData);
     }
 
-    private void Update()
-    {
-        //Debug.Log("Sounds:" + PlayerPrefs.GetFloat(soundsKey));
-        //Debug.Log("Resolution:" + PlayerPrefs.GetInt(resolutionKey));
-        //Debug.Log("Graphics:" + PlayerPrefs.GetInt(graphicsKey));
-        //Debug.Log("Fullscreen:" + PlayerPrefs.GetString(fullscreenKey));
-        //Debug.Log(QualitySettings.GetQualityLevel());
-    }
-
     public void SaveSoundsSet()
     {
         PlayerPrefs.SetFloat(MusicVolumeKey, soundVolumeSlider.value);
@@ -129,7 +120,6 @@ public class GameSettingsManager : MonoBehaviour
         }
 
         PlayerPrefs.SetInt(ResolutionKey, screenResolution.value);
-        //    Debug.Log("Saved");
     }
 
     public void SaveGraphicsQualitySet()
@@ -149,7 +139,6 @@ public class GameSettingsManager : MonoBehaviour
                 PlayerPrefs.SetInt(GraphicsKey, graphicsQuality.value);
                 break;
         }
-        //Debug.Log("Saved");
     }
 
     public void FullscreenSet()
@@ -161,7 +150,6 @@ public class GameSettingsManager : MonoBehaviour
 
     public void ResetAllSettings()
     {
-        //PlayerPrefs.DeleteAll();
         PlayerPrefs.SetFloat(MusicVolumeKey, 0.5f);
         PlayerPrefs.SetInt(ResolutionKey, 2);
         PlayerPrefs.SetInt(GraphicsKey, 1);

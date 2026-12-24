@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,6 +6,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+
+using static ConditionalLogger;
 
 public sealed class LocaleSwitcher : MonoBehaviour
 {
@@ -69,6 +71,6 @@ public sealed class LocaleSwitcher : MonoBehaviour
             }
         }
 
-        Debug.LogWarning($"Locale with code '{localeCode}' is not available.");
+        WarningLog($"Locale with code '{localeCode}' is not available.");
     }
 }
