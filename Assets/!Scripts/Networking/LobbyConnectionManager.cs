@@ -3,7 +3,7 @@ using Steamworks;
 using System;
 using UnityEngine;
 
-using FishNet;
+using static FishNet.InstanceFinder;
 
 public class LobbyConnectionManager : MonoBehaviour
 {
@@ -11,11 +11,7 @@ public class LobbyConnectionManager : MonoBehaviour
 	private bool isHost = false;
 	private bool isAuthenticated = false;
 		
-	private SteamLobbyManager steamLobbyManager;
-	private FishNet.Managing.Server.ServerManager serverManager;
-	private FishNet.Managing.Client.ClientManager clientManager;
-	private Transport transport;
-	private bool isShuttingDown;
+	private SteamLobbyManager steamLobbyManager => NetworkInstanceHolder.steamLobbyManager;
 
 	public static event Action<CSteamID> AuthenticationSucceeded;
 	public static event Action AuthenticationFailed;
@@ -30,51 +26,19 @@ public class LobbyConnectionManager : MonoBehaviour
 
 	private void Start()
 	{
-		steamLobbyManager = NetworkInstanceHolder.steamLobbyManager;
-		serverManager = InstanceFinder.ServerManager;
-		clientManager = InstanceFinder.ClientManager;
-		transport = InstanceFinder.TransportManager.Transport;
-
-		SteamBootstrap.BeforeShutdown += ShutdownNetwork;
-		serverManager.OnServerConnectionState += OnServerConnectionState;
-		clientManager.OnClientConnectionState += OnClientConnectionState;
-		clientManager.OnAuthenticated += OnAuthenticated;
+		ServerManager.OnServerConnectionState += OnServerConnectionState;
+		ClientManager.OnClientConnectionState += OnClientConnectionState;
+		ClientManager.OnAuthenticated += OnAuthenticated;
 
 		SteamLobbyManager.JoinLobbySuccess += OnJoinLobby;
 		SteamLobbyManager.LobbyLeft += OnLeaveLobby;
 	}
 
-	private void OnApplicationQuit() => ShutdownNetwork();
-
-	private void ShutdownNetwork()
-	{
-		if (isShuttingDown)
-			return;
-
-		isShuttingDown = true;
-		try
-		{
-			// LeaveLobby raises LobbyLeft synchronously and runs the normal stop path.
-			if (currLobbyId != CSteamID.Nil && steamLobbyManager != null)
-				steamLobbyManager.LeaveLobby();
-		}
-		finally
-		{
-			if (transport != null)
-				transport.Shutdown();
-		}
-	}
-
 	private void OnDestroy()
 	{
-		SteamBootstrap.BeforeShutdown -= ShutdownNetwork;
-		if (serverManager != null)
-			serverManager.OnServerConnectionState -= OnServerConnectionState;
-		if (clientManager != null)
-		{
-			clientManager.OnClientConnectionState -= OnClientConnectionState;
-			clientManager.OnAuthenticated -= OnAuthenticated;
-		}
+		ServerManager.OnServerConnectionState -= OnServerConnectionState;
+		ClientManager.OnClientConnectionState -= OnClientConnectionState;
+		ClientManager.OnAuthenticated -= OnAuthenticated;
 
 		SteamLobbyManager.JoinLobbySuccess -= OnJoinLobby;
 		SteamLobbyManager.LobbyLeft -= OnLeaveLobby;
@@ -82,9 +46,6 @@ public class LobbyConnectionManager : MonoBehaviour
 
 	private void OnJoinLobby(CSteamID lobbyId)
 	{
-		if (isShuttingDown)
-			return;
-
 		var lobbyOwnerId = SteamMatchmaking.GetLobbyOwner(lobbyId);
 		var currUserId = SteamUser.GetSteamID();
 		currLobbyId = lobbyId;
@@ -94,7 +55,7 @@ public class LobbyConnectionManager : MonoBehaviour
 			isHost = true;
 
 			SteamMatchmaking.SetLobbyJoinable(lobbyId, false);
-			var isStartServer = serverManager.StartConnection();
+			var isStartServer = ServerManager.StartConnection();
 
 			if (!isStartServer)
 			{
@@ -107,7 +68,7 @@ public class LobbyConnectionManager : MonoBehaviour
 		}
 		else
 		{
-			var isStartClient = clientManager.StartConnection(lobbyOwnerId.ToString());
+			var isStartClient = ClientManager.StartConnection(lobbyOwnerId.ToString());
 
 			if (!isStartClient)
 			{
@@ -121,16 +82,13 @@ public class LobbyConnectionManager : MonoBehaviour
 	private void OnLeaveLobby()
 	{
 		currLobbyId = CSteamID.Nil;
-		if (transport == null)
-			return;
+		var clientState = TransportManager.Transport.GetConnectionState(false);
+		var serverState = TransportManager.Transport.GetConnectionState(true);
 
-		var clientState = transport.GetConnectionState(false);
-		var serverState = transport.GetConnectionState(true);
-
-		if (clientManager != null && (clientState == LocalConnectionState.Starting ||
-			clientState == LocalConnectionState.Started))
+		if (clientState == LocalConnectionState.Starting ||
+			clientState == LocalConnectionState.Started)
 		{
-			var isClientStopped = clientManager.StopConnection();
+			var isClientStopped = ClientManager.StopConnection();
 
 			if (isClientStopped)
 				Debug.Log("Client connection stopped");
@@ -138,10 +96,10 @@ public class LobbyConnectionManager : MonoBehaviour
 				Debug.LogWarning("Client connection isn't stopped");
 		}
 
-		if (serverManager != null && isHost && (serverState == LocalConnectionState.Starting ||
+		if (isHost && (serverState == LocalConnectionState.Starting ||
 			serverState == LocalConnectionState.Started))
 		{
-			var isServerStopped = serverManager.StopConnection(true);
+			var isServerStopped = ServerManager.StopConnection(true);
 
 			if (isServerStopped)
 				Debug.Log("Host left the session");
@@ -152,14 +110,11 @@ public class LobbyConnectionManager : MonoBehaviour
 
 	private void OnServerConnectionState(ServerConnectionStateArgs args)
 	{
-		if (isShuttingDown)
-			return;
-
 		var state = args.ConnectionState;
 
 		if (state == LocalConnectionState.Started && isHost && currLobbyId != CSteamID.Nil)
 		{
-			var isStartClient = clientManager.StartConnection();
+			var isStartClient = ClientManager.StartConnection();
 
 			if (!isStartClient)
 			{
@@ -180,9 +135,6 @@ public class LobbyConnectionManager : MonoBehaviour
 
 	private void OnClientConnectionState(ClientConnectionStateArgs args)
 	{
-		if (isShuttingDown)
-			return;
-
 		var state = args.ConnectionState;
 
 		if (state == LocalConnectionState.Stopped)
@@ -208,7 +160,7 @@ public class LobbyConnectionManager : MonoBehaviour
 
 	private void OnAuthenticated()
 	{
-		if (isShuttingDown || currLobbyId == CSteamID.Nil)
+		if (currLobbyId == CSteamID.Nil)
 			return;
 
 		if (isHost)

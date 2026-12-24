@@ -50,7 +50,7 @@ MonoBehaviour:
   _spawnablePrefabs: {fileID: 11400000, guid: 4ed2f070467bbc94c89d4f1c733b5890, type: 2}
   _refreshDefaultPrefabs: 0
   _runInBackground: 1
-  _dontDestroyOnLoad: 0
+  _dontDestroyOnLoad: 1
   _objectPool: {fileID: 0}
   _persistence: 0
 --- !u!114 &2544844106100446552
@@ -195,4 +195,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkInstanceManager
   m_steamLobbyManager: {fileID: 7889856321809571713}
-  m_lobbyConnectionManager: {fileID: 8692243010954449493}

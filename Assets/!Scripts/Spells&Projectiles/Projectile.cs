@@ -22,10 +22,8 @@ public class Projectile : NetworkBehaviour
 		RB = GetComponent<Rigidbody>();
 	}
 
-	protected override void Reset()
+	private void Reset()
 	{
-		base.Reset();
-
 		damage = 40f;
 		lifetime = 10f;
 	}

@@ -40,19 +40,6 @@ public static class SettingsStorage
         }
     }
 
-    public static void SaveLanguage(string languageCode)
-    {
-        if (string.IsNullOrWhiteSpace(languageCode))
-            return;
-
-        var settings = Load();
-        if (string.Equals(settings.language, languageCode, StringComparison.OrdinalIgnoreCase))
-            return;
-
-        settings.language = languageCode;
-        Save(settings);
-    }
-
     public static void Save(SettingsData settings)
     {
         try
