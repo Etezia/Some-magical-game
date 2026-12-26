@@ -1,8 +1,11 @@
-public enum EntityType
+﻿namespace Game.Gameplay
 {
-	Player,
-	BasicEnemy,
-	Vegetation,
-	Mineral,
-	Construction
+	public enum EntityType
+	{
+		Player,
+		BasicEnemy,
+		Vegetation,
+		Mineral,
+		Construction
+	}
 }

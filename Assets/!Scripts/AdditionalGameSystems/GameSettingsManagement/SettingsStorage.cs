@@ -1,85 +1,87 @@
-
-using System;
+﻿using System;
 using System.IO;
 using UnityEngine;
 
-public static class SettingsStorage
+namespace Game.SettingsManagement
 {
-    private const string SettingsDirectory = "Settings";
-    private const string SettingsFileName = "client_settings.json";
+	public static class SettingsStorage
+	{
+		private const string SettingsDirectory = "Settings";
+		private const string SettingsFileName = "client_settings.json";
 
-    private static string SettingsPath
-    {
-        get
-        {
-            return Path.Combine(
-                Application.persistentDataPath,
-                SettingsDirectory,
-                SettingsFileName);
-        }
-    }
+		private static string SettingsPath
+		{
+			get
+			{
+				return Path.Combine(
+					Application.persistentDataPath,
+					SettingsDirectory,
+					SettingsFileName);
+			}
+		}
 
-    public static SettingsData Load()
-    {
-        if (!File.Exists(SettingsPath))
-        {
-            return CreateDefaultSettings();
-        }
+		public static SettingsData Load()
+		{
+			if (!File.Exists(SettingsPath))
+			{
+				return CreateDefaultSettings();
+			}
 
-        try
-        {
-            return ReadSettingsFromFile();
-        }
+			try
+			{
+				return ReadSettingsFromFile();
+			}
 
-        catch (Exception exception)
-        {
-            Debug.LogWarning(
-                $"Failed to load settings. Default settings will be used. {exception.Message}");
+			catch (Exception exception)
+			{
+				Debug.LogWarning(
+					$"Failed to load settings. Default settings will be used. {exception.Message}");
 
-            return CreateDefaultSettings();
-        }
-    }
+				return CreateDefaultSettings();
+			}
+		}
 
-    public static void Save(SettingsData settings)
-    {
-        try
-        {
-            CreateSettingsDirectory();
-            WriteSettingsToFile(settings);
-        }
+		public static void Save(SettingsData settings)
+		{
+			try
+			{
+				CreateSettingsDirectory();
+				WriteSettingsToFile(settings);
+			}
 
-        catch (Exception exception)
-        {
-            Debug.LogError($"Failed to save settings. {exception.Message}");
-        }
-    }
+			catch (Exception exception)
+			{
+				Debug.LogError($"Failed to save settings. {exception.Message}");
+			}
+		}
 
-    private static SettingsData ReadSettingsFromFile()
-    {
-        var json = File.ReadAllText(SettingsPath);
-        var settings = JsonUtility.FromJson<SettingsData>(json);
+		private static SettingsData ReadSettingsFromFile()
+		{
+			var json = File.ReadAllText(SettingsPath);
+			var settings = JsonUtility.FromJson<SettingsData>(json);
 
-        return settings ?? CreateDefaultSettings();
-    }
+			return settings ?? CreateDefaultSettings();
+		}
 
-    private static void WriteSettingsToFile(SettingsData settings)
-    {
-        var json = JsonUtility.ToJson(settings, true);
+		private static void WriteSettingsToFile(SettingsData settings)
+		{
+			var json = JsonUtility.ToJson(settings, true);
 
-        File.WriteAllText(SettingsPath, json);
-    }
+			File.WriteAllText(SettingsPath, json);
+		}
 
-    private static void CreateSettingsDirectory()
-    {
-        var directoryPath = Path.Combine(
-            Application.persistentDataPath,
-            SettingsDirectory);
+		private static void CreateSettingsDirectory()
+		{
+			var directoryPath = Path.Combine(
+				Application.persistentDataPath,
+				SettingsDirectory);
 
-        Directory.CreateDirectory(directoryPath);
-    }
+			Directory.CreateDirectory(directoryPath);
+		}
 
-    private static SettingsData CreateDefaultSettings()
-    {
-        return new SettingsData();
-    }
+		private static SettingsData CreateDefaultSettings()
+		{
+			return new SettingsData();
+		}
+	}
 }

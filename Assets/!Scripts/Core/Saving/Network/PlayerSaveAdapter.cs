@@ -1,116 +1,120 @@
 ﻿using FishNet.Connection;
 using FishNet.Object;
+using Game.Gameplay;
 using UnityEngine;
 
-using static ConditionalLogger;
-
-/// <summary>
-/// Состояние одного игрока для системы сохранений.
-/// Регистрируется в SaveManager на сервере и передаёт финальный снимок при остановке.
-/// </summary>
-[RequireComponent(typeof(CharacterController), typeof(MovementController))]
-public sealed class PlayerSaveAdapter : NetworkBehaviour
+namespace Game.Saving
 {
-    private CharacterController characterController;
-    private MovementController movementController;
+	using static ConditionalLogger;
 
-    // Состояние, которое удалённому владельцу нужно передать после появления объекта.
-    private PlayerSaveData pendingOwnerState;
+	/// <summary>
+	/// Состояние одного игрока для системы сохранений.
+	/// Регистрируется в SaveManager на сервере и передаёт финальный снимок при остановке.
+	/// </summary>
+	[RequireComponent(typeof(CharacterController), typeof(MovementController))]
+	public sealed class PlayerSaveAdapter : NetworkBehaviour
+	{
+		private CharacterController characterController;
+		private MovementController movementController;
 
-    public string PlayerId { get; private set; }
+		// Состояние, которое удалённому владельцу нужно передать после появления объекта.
+		private PlayerSaveData pendingOwnerState;
 
-    private void Awake()
-    {
-        characterController = GetComponent<CharacterController>();
-        movementController = GetComponent<MovementController>();
-    }
+		public string PlayerId { get; private set; }
 
-    public override void OnStartServer()
-    {
-        base.OnStartServer();
+		private void Awake()
+		{
+			characterController = GetComponent<CharacterController>();
+			movementController = GetComponent<MovementController>();
+		}
 
-        if (SaveManager.Instance == null)
-        {
-            ErrorLog("SaveManager is not initialized", this);
-            return;
-        }
+		public override void OnStartServer()
+		{
+			base.OnStartServer();
 
-        PlayerId = Owner.IsLocalClient ? PlayerSlotIds.Host : PlayerSlotIds.Guest;
+			if (SaveManager.Instance == null)
+			{
+				ErrorLog("SaveManager is not initialized", this);
+				return;
+			}
 
-        if (!SaveManager.Instance.TryRegisterPlayer(this, out var savedState))
-        {
-            // Слот занят: адаптер не участвует в сохранениях и не пишет снимков.
-            PlayerId = null;
-            return;
-        }
+			PlayerId = Owner.IsLocalClient ? PlayerSlotIds.Host : PlayerSlotIds.Guest;
 
-        if (savedState == null)
-            return;
+			if (!SaveManager.Instance.TryRegisterPlayer(this, out var savedState))
+			{
+				// Слот занят: адаптер не участвует в сохранениях и не пишет снимков.
+				PlayerId = null;
+				return;
+			}
 
-        ApplyTransform(savedState.position, savedState.rotation);
+			if (savedState == null)
+				return;
 
-        // Для Host объект на сервере и есть его клиентская копия, отдельный RPC не нужен.
-        if (!Owner.IsLocalClient)
-            pendingOwnerState = savedState;
-    }
+			ApplyTransform(savedState.position, savedState.rotation);
 
-    public override void OnSpawnServer(NetworkConnection connection)
-    {
-        base.OnSpawnServer(connection);
+			// Для Host объект на сервере и есть его клиентская копия, отдельный RPC не нужен.
+			if (!Owner.IsLocalClient)
+				pendingOwnerState = savedState;
+		}
 
-        if (pendingOwnerState == null || connection.ClientId != Owner.ClientId)
-            return;
+		public override void OnSpawnServer(NetworkConnection connection)
+		{
+			base.OnSpawnServer(connection);
 
-        TargetRestoreTransform(Owner, pendingOwnerState.position, pendingOwnerState.rotation);
-        pendingOwnerState = null;
-    }
+			if (pendingOwnerState == null || connection.ClientId != Owner.ClientId)
+				return;
 
-    public override void OnStopServer()
-    {
-        if (PlayerId != null && SaveManager.Instance != null)
-            SaveManager.Instance.UnregisterPlayer(this, Capture());
+			TargetRestoreTransform(Owner, pendingOwnerState.position, pendingOwnerState.rotation);
+			pendingOwnerState = null;
+		}
 
-        PlayerId = null;
-        base.OnStopServer();
-    }
+		public override void OnStopServer()
+		{
+			if (PlayerId != null && SaveManager.Instance != null)
+				SaveManager.Instance.UnregisterPlayer(this, Capture());
 
-    /// <summary>
-    /// Текущее серверное состояние. Вызывать только при назначенном PlayerId.
-    /// </summary>
-    public PlayerSaveData Capture()
-    {
-        return new PlayerSaveData
-        {
-            playerId = PlayerId,
-            position = transform.position,
-            rotation = transform.rotation
-        };
-    }
+			PlayerId = null;
+			base.OnStopServer();
+		}
 
-    /// <summary>
-    /// Восстановление уже подключённого игрока во время сессии.
-    /// </summary>
-    public void RestoreFromSave(PlayerSaveData state)
-    {
-        ApplyTransform(state.position, state.rotation);
+		/// <summary>
+		/// Текущее серверное состояние. Вызывать только при назначенном PlayerId.
+		/// </summary>
+		public PlayerSaveData Capture()
+		{
+			return new PlayerSaveData
+			{
+				playerId = PlayerId,
+				position = transform.position,
+				rotation = transform.rotation
+			};
+		}
 
-        if (!Owner.IsLocalClient)
-            TargetRestoreTransform(Owner, state.position, state.rotation);
-    }
+		/// <summary>
+		/// Восстановление уже подключённого игрока во время сессии.
+		/// </summary>
+		public void RestoreFromSave(PlayerSaveData state)
+		{
+			ApplyTransform(state.position, state.rotation);
 
-    [TargetRpc]
-    private void TargetRestoreTransform(NetworkConnection connection, Vector3 position, Quaternion rotation)
-    {
-        ApplyTransform(position, rotation);
-    }
+			if (!Owner.IsLocalClient)
+				TargetRestoreTransform(Owner, state.position, state.rotation);
+		}
 
-    private void ApplyTransform(Vector3 position, Quaternion rotation)
-    {
-        movementController.ResetMovementState();
+		[TargetRpc]
+		private void TargetRestoreTransform(NetworkConnection connection, Vector3 position, Quaternion rotation)
+		{
+			ApplyTransform(position, rotation);
+		}
 
-        // Пока CharacterController включён, он может вернуть персонажа назад при переносе.
-        characterController.enabled = false;
-        transform.SetPositionAndRotation(position, rotation.normalized);
-        characterController.enabled = true;
-    }
+		private void ApplyTransform(Vector3 position, Quaternion rotation)
+		{
+			movementController.ResetMovementState();
+
+			// Пока CharacterController включён, он может вернуть персонажа назад при переносе.
+			characterController.enabled = false;
+			transform.SetPositionAndRotation(position, rotation.normalized);
+			characterController.enabled = true;
+		}
+	}
 }

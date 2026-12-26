@@ -2,50 +2,54 @@
 using FishNet.Object.Synchronizing;
 using System;
 using UnityEngine;
+using Game.DataObjects;
 
-[RequireComponent(typeof(Collider))]
-public class EntityHealth : NetworkBehaviour
+namespace Game.Gameplay
 {
-    [SerializeField] private EntityHealthData healthData;
-	private readonly SyncVar<float> currHealth = new();
-
-	public EntityType Type => healthData.EntityType;
-
-	public float MaxHealth => healthData.MaxHealth;
-
-	public event Action EntityDestroyed;
-	public event Action<float> HealthChanged; 
-
-	public float CurrHealth
+	[RequireComponent(typeof(Collider))]
+	public class EntityHealth : NetworkBehaviour
 	{
-		get => currHealth.Value;
-		private set => currHealth.Value = Mathf.Clamp(value, 0, healthData.MaxHealth);
-	}
-	private void Awake()
-	{
-		CurrHealth = MaxHealth;
-		
-		currHealth.OnChange += (prev, next, asServer) => 
-    {
-        HealthChanged?.Invoke(next);
-    };
-	}
+		[SerializeField] private EntityHealthData healthData;
 
-	[Server]
-	public void GetDamage(float value)
-	{
-		CurrHealth -= value;
+		private readonly SyncVar<EntityHealthModel> healthModel;
 
-		if (CurrHealth <= 0)
+		public EntityType Type => healthData.EntityType;
+		public float MaxHealth => healthData.MaxHealth;
+
+		public event Action EntityDestroyed;
+		public event Action<float> HealthChanged;
+
+		public float CurrHealth
 		{
-			EntityDestroyed?.Invoke();
-			Despawn(gameObject);
+			get => healthModel.Value.CurrHealth;
+			private set => healthModel.Value.CurrHealth = Mathf.Clamp(value, 0, healthData.MaxHealth);
 		}
-	}
 
-	[Server]
-	public void HealUp(float value)
-	{
-		CurrHealth += value;
+		private void Awake()
+		{
+			CurrHealth = MaxHealth;
+		}
+
+		[Server]
+		public void GetDamage(float value)
+		{
+			CurrHealth -= value;
+
+			if (CurrHealth <= 0)
+			{
+				EntityDestroyed?.Invoke();
+				Despawn(gameObject);
+			}
+
+			HealthChanged?.Invoke(value);
+		}
+
+		[Server]
+		public void HealUp(float value)
+		{
+			CurrHealth += value;
+
+			HealthChanged?.Invoke(value);
+		}
 	}
 }

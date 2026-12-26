@@ -1,7 +1,10 @@
-using System;
+﻿using System;
 
-[Serializable]
-public class SettingsData
+namespace Game.SettingsManagement
 {
-    public string language = "";
+	[Serializable]
+	public class SettingsData
+	{
+		public string language = "";
+	}
 }

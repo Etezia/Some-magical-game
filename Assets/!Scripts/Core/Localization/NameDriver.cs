@@ -1,30 +1,33 @@
-
+﻿using Game.DataObjects;
 using TMPro;
 using UnityEngine;
 
-public sealed class NameDriver : MonoBehaviour
+namespace Game.Localization
 {
-    [SerializeField] private NameData nameData;
-    [SerializeField] private TMP_Text nameText;
+	public sealed class NameDriver : MonoBehaviour
+	{
+		[SerializeField] private NameData nameData;
+		[SerializeField] private TMP_Text nameText;
 
-    private void OnEnable()
-    {
-        if (nameData == null || nameText == null)
-            return;
+		private void OnEnable()
+		{
+			if (nameData == null || nameText == null)
+				return;
 
-        nameData.Name.StringChanged += UpdateName;
-    }
+			nameData.Name.StringChanged += UpdateName;
+		}
 
-    private void OnDisable()
-    {
-        if (nameData == null)
-            return;
+		private void OnDisable()
+		{
+			if (nameData == null)
+				return;
 
-        nameData.Name.StringChanged -= UpdateName;
-    }
+			nameData.Name.StringChanged -= UpdateName;
+		}
 
-    private void UpdateName(string localizedName)
-    {
-        nameText.text = localizedName;
-    }
+		private void UpdateName(string localizedName)
+		{
+			nameText.text = localizedName;
+		}
+	}
 }

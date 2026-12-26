@@ -7,70 +7,73 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
-using static ConditionalLogger;
-
-public sealed class LocaleSwitcher : MonoBehaviour
+namespace Game.Localization
 {
-    [SerializeField] private TMP_Dropdown languageDropdown;
+	using static ConditionalLogger;
 
-    private List<Locale> locales;
+	public sealed class LocaleSwitcher : MonoBehaviour
+	{
+		[SerializeField] private TMP_Dropdown languageDropdown;
 
-    private IEnumerator Start()
-    {
-        yield return LocalizationSettings.InitializationOperation;
+		private List<Locale> locales;
 
-        locales = LocalizationSettings.AvailableLocales.Locales;
+		private IEnumerator Start()
+		{
+			yield return LocalizationSettings.InitializationOperation;
 
-        var options = new List<string>();
-        var selectedIndex = 0;
+			locales = LocalizationSettings.AvailableLocales.Locales;
 
-        for (var i = 0; i < locales.Count; i++)
-        {
-            options.Add(locales[i].LocaleName);
+			var options = new List<string>();
+			var selectedIndex = 0;
 
-            if (locales[i] == LocalizationSettings.SelectedLocale)
-            {
-                selectedIndex = i;
-            }
-        }
+			for (var i = 0; i < locales.Count; i++)
+			{
+				options.Add(locales[i].LocaleName);
 
-        languageDropdown.ClearOptions();
-        languageDropdown.AddOptions(options);
-        languageDropdown.SetValueWithoutNotify(selectedIndex);
-        languageDropdown.RefreshShownValue();
+				if (locales[i] == LocalizationSettings.SelectedLocale)
+				{
+					selectedIndex = i;
+				}
+			}
 
-        languageDropdown.onValueChanged.AddListener(OnLocaleChanged);
-    }
+			languageDropdown.ClearOptions();
+			languageDropdown.AddOptions(options);
+			languageDropdown.SetValueWithoutNotify(selectedIndex);
+			languageDropdown.RefreshShownValue();
 
-    private void OnDestroy()
-    {
-        if (languageDropdown != null)
-        {
-            languageDropdown.onValueChanged.RemoveListener(OnLocaleChanged);
-        }
-    }
+			languageDropdown.onValueChanged.AddListener(OnLocaleChanged);
+		}
 
-    private void OnLocaleChanged(int index)
-    {
-        var localeCode = locales[index].Identifier.Code;
+		private void OnDestroy()
+		{
+			if (languageDropdown != null)
+			{
+				languageDropdown.onValueChanged.RemoveListener(OnLocaleChanged);
+			}
+		}
 
-        SetLocale(localeCode);
-    }
+		private void OnLocaleChanged(int index)
+		{
+			var localeCode = locales[index].Identifier.Code;
 
-    public void SetLocale(string localeCode)
-    {
-        foreach (var locale in locales)
-        {
-            if (string.Equals(
-                locale.Identifier.Code,
-                localeCode,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                LocalizationSettings.SelectedLocale = locale;
-                return;
-            }
-        }
+			SetLocale(localeCode);
+		}
 
-        WarningLog($"Locale with code '{localeCode}' is not available.");
-    }
+		public void SetLocale(string localeCode)
+		{
+			foreach (var locale in locales)
+			{
+				if (string.Equals(
+					locale.Identifier.Code,
+					localeCode,
+					StringComparison.OrdinalIgnoreCase))
+				{
+					LocalizationSettings.SelectedLocale = locale;
+					return;
+				}
+			}
+
+			WarningLog($"Locale with code '{localeCode}' is not available.");
+		}
+	}
 }

@@ -4,226 +4,230 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Game.Saving;
 
-using static ConditionalLogger;
-
-/// <summary>
-/// Локальное игровое меню владельца персонажа.
-/// Находится в префабе игрока внутри Player canvas, поэтому существует только
-/// у владельца и удаляется вместе с персонажем. Не является объектом сцены.
-/// Меню не останавливает мир для других игроков: отключается только локальный ввод.
-/// </summary>
-public sealed class InGameMenu : MonoBehaviour
+namespace Game.UI
 {
-    private const string ToggleActionName = "Toggle Menu";
+	using static ConditionalLogger;
 
-    [Header("Input")]
+	/// <summary>
+	/// Локальное игровое меню владельца персонажа.
+	/// Находится в префабе игрока внутри Player canvas, поэтому существует только
+	/// у владельца и удаляется вместе с персонажем. Не является объектом сцены.
+	/// Меню не останавливает мир для других игроков: отключается только локальный ввод.
+	/// </summary>
+	public sealed class InGameMenu : MonoBehaviour
+	{
+		private const string ToggleActionName = "Toggle Menu";
 
-    [Tooltip("PlayerInput владельца. Находится на корне префаба игрока.")]
-    [SerializeField] private PlayerInput playerInput;
+		[Header("Input")]
 
-    [Header("UI")]
+		[Tooltip("PlayerInput владельца. Находится на корне префаба игрока.")]
+		[SerializeField] private PlayerInput playerInput;
 
-    [Tooltip("Корень панели меню. Выключен по умолчанию.")]
-    [SerializeField] private GameObject menuRoot;
+		[Header("UI")]
 
-    [Tooltip("Игровой HUD, который скрывается при открытом меню. Можно оставить пустым.")]
-    [SerializeField] private GameObject gameHud;
+		[Tooltip("Корень панели меню. Выключен по умолчанию.")]
+		[SerializeField] private GameObject menuRoot;
 
-    [SerializeField] private Button resumeButton;
-    [SerializeField] private Button saveButton;
-    [SerializeField] private Button loadButton;
+		[Tooltip("Игровой HUD, который скрывается при открытом меню. Можно оставить пустым.")]
+		[SerializeField] private GameObject gameHud;
 
-    [Tooltip("Строка статуса: результат сохранения или загрузки. Можно оставить пустым.")]
-    [SerializeField] private TMP_Text statusText;
+		[SerializeField] private Button resumeButton;
+		[SerializeField] private Button saveButton;
+		[SerializeField] private Button loadButton;
 
-    [SerializeField] private GameObject menuBox;
-    [SerializeField] private GameObject settingsPanel;
+		[Tooltip("Строка статуса: результат сохранения или загрузки. Можно оставить пустым.")]
+		[SerializeField] private TMP_Text statusText;
 
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private Button backButton;
+		[SerializeField] private GameObject menuBox;
+		[SerializeField] private GameObject settingsPanel;
 
-    private InputAction toggleAction;
-    private readonly List<InputAction> disabledActions = new List<InputAction>();
-    private CursorLockMode previousCursorLockState;
-    private bool previousCursorVisible;
-    private bool isOpen;
+		[SerializeField] private Button settingsButton;
+		[SerializeField] private Button backButton;
 
-    private void Awake()
-    {
-        toggleAction = playerInput.actions.FindAction(ToggleActionName, false);
-        if (toggleAction == null)
-        {
-            Debug.LogError($"Action not found '{ToggleActionName}'.", this);
-        }
+		private InputAction toggleAction;
+		private readonly List<InputAction> disabledActions = new List<InputAction>();
+		private CursorLockMode previousCursorLockState;
+		private bool previousCursorVisible;
+		private bool isOpen;
 
-        menuRoot.SetActive(false);
+		private void Awake()
+		{
+			toggleAction = playerInput.actions.FindAction(ToggleActionName, false);
+			if (toggleAction == null)
+			{
+				Debug.LogError($"Action not found '{ToggleActionName}'.", this);
+			}
 
-        resumeButton.onClick.AddListener(Close);
-        saveButton.onClick.AddListener(OnSaveClicked);
-        loadButton.onClick.AddListener(OnLoadClicked);
-        settingsButton.onClick.AddListener(OpenSettings);
-        backButton.onClick.AddListener(CloseSettings);
-    }
+			menuRoot.SetActive(false);
 
-    private void OnEnable()
-    {
-        if (toggleAction != null)
-        {
-            toggleAction.performed += OnTogglePerformed;
-            toggleAction.Enable();
-        }
-    }
+			resumeButton.onClick.AddListener(Close);
+			saveButton.onClick.AddListener(OnSaveClicked);
+			loadButton.onClick.AddListener(OnLoadClicked);
+			settingsButton.onClick.AddListener(OpenSettings);
+			backButton.onClick.AddListener(CloseSettings);
+		}
 
-    private void Start()
-    {
-        if (SaveManager.Instance == null)
-        {
-            ErrorLog("SaveManager not found.", this);
-            return;
-        }
+		private void OnEnable()
+		{
+			if (toggleAction != null)
+			{
+				toggleAction.performed += OnTogglePerformed;
+				toggleAction.Enable();
+			}
+		}
 
-        SaveManager.Instance.SaveCompleted += SaveCompleted;
-        SaveManager.Instance.SaveFailed += SaveFailed;
-        SaveManager.Instance.LoadCompleted += LoadCompleted;
-        SaveManager.Instance.LoadFailed += LoadFailed;
-    }
+		private void Start()
+		{
+			if (SaveManager.Instance == null)
+			{
+				ErrorLog("SaveManager not found.", this);
+				return;
+			}
 
-    private void OnDisable()
-    {
-        if (toggleAction != null)
-            toggleAction.performed -= OnTogglePerformed;
+			SaveManager.Instance.SaveCompleted += SaveCompleted;
+			SaveManager.Instance.SaveFailed += SaveFailed;
+			SaveManager.Instance.LoadCompleted += LoadCompleted;
+			SaveManager.Instance.LoadFailed += LoadFailed;
+		}
 
-        if (isOpen)
-            Close();
-    }
+		private void OnDisable()
+		{
+			if (toggleAction != null)
+				toggleAction.performed -= OnTogglePerformed;
 
-    private void OnDestroy()
-    {
-        if (SaveManager.Instance == null)
-            return;
+			if (isOpen)
+				Close();
+		}
 
-        SaveManager.Instance.SaveCompleted -= SaveCompleted;
-        SaveManager.Instance.SaveFailed -= SaveFailed;
-        SaveManager.Instance.LoadCompleted -= LoadCompleted;
-        SaveManager.Instance.LoadFailed -= LoadFailed;
-    }
+		private void OnDestroy()
+		{
+			if (SaveManager.Instance == null)
+				return;
 
-    private void OnTogglePerformed(InputAction.CallbackContext context)
-    {
-        if (!playerInput.enabled)
-            return;
+			SaveManager.Instance.SaveCompleted -= SaveCompleted;
+			SaveManager.Instance.SaveFailed -= SaveFailed;
+			SaveManager.Instance.LoadCompleted -= LoadCompleted;
+			SaveManager.Instance.LoadFailed -= LoadFailed;
+		}
 
-        if (isOpen)
-            Close();
-        else
-            Open();
-    }
+		private void OnTogglePerformed(InputAction.CallbackContext context)
+		{
+			if (!playerInput.enabled)
+				return;
 
-    private void Open()
-    {
-        if (isOpen)
-            return;
+			if (isOpen)
+				Close();
+			else
+				Open();
+		}
 
-        isOpen = true;
+		private void Open()
+		{
+			if (isOpen)
+				return;
 
-        previousCursorLockState = Cursor.lockState;
-        previousCursorVisible = Cursor.visible;
+			isOpen = true;
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+			previousCursorLockState = Cursor.lockState;
+			previousCursorVisible = Cursor.visible;
 
-        var canUseSaves = InstanceFinder.IsServerStarted;
-        saveButton.gameObject.SetActive(canUseSaves);
-        loadButton.gameObject.SetActive(canUseSaves);
+			Cursor.lockState = CursorLockMode.None;
+			Cursor.visible = true;
 
-        SetStatus(string.Empty);
+			var canUseSaves = InstanceFinder.IsServerStarted;
+			saveButton.gameObject.SetActive(canUseSaves);
+			loadButton.gameObject.SetActive(canUseSaves);
 
-        DisableLocalInput();
+			SetStatus(string.Empty);
 
-        if (gameHud != null)
-            gameHud.SetActive(false);
+			DisableLocalInput();
 
-        menuBox.SetActive(true);
-        settingsPanel.SetActive(false);
+			if (gameHud != null)
+				gameHud.SetActive(false);
 
-        menuRoot.SetActive(true);
-    }
+			menuBox.SetActive(true);
+			settingsPanel.SetActive(false);
 
-    private void Close()
-    {
-        if (!isOpen)
-            return;
+			menuRoot.SetActive(true);
+		}
 
-        isOpen = false;
+		private void Close()
+		{
+			if (!isOpen)
+				return;
 
-        menuRoot.SetActive(false);
+			isOpen = false;
 
-        if (gameHud != null)
-            gameHud.SetActive(true);
+			menuRoot.SetActive(false);
 
-        EnableLocalInput();
+			if (gameHud != null)
+				gameHud.SetActive(true);
 
-        Cursor.lockState = previousCursorLockState;
-        Cursor.visible = previousCursorVisible;
-    }
+			EnableLocalInput();
 
-    private void DisableLocalInput()
-    {
-        foreach (var actionMap in playerInput.actions.actionMaps)
-        {
-            foreach (var action in actionMap.actions)
-            {
-                if (action == toggleAction || !action.enabled)
-                    continue;
+			Cursor.lockState = previousCursorLockState;
+			Cursor.visible = previousCursorVisible;
+		}
 
-                action.Disable();
-                disabledActions.Add(action);
-            }
-        }
-    }
+		private void DisableLocalInput()
+		{
+			foreach (var actionMap in playerInput.actions.actionMaps)
+			{
+				foreach (var action in actionMap.actions)
+				{
+					if (action == toggleAction || !action.enabled)
+						continue;
 
-    private void EnableLocalInput()
-    {
-        foreach (var action in disabledActions)
-            action.Enable();
+					action.Disable();
+					disabledActions.Add(action);
+				}
+			}
+		}
 
-        disabledActions.Clear();
-    }
+		private void EnableLocalInput()
+		{
+			foreach (var action in disabledActions)
+				action.Enable();
 
-    private void OnSaveClicked()
-    {
-        SaveManager.Instance.SaveGame();
-    }
+			disabledActions.Clear();
+		}
 
-    private void OnLoadClicked()
-    {
-        SaveManager.Instance.LoadGame();
-    }
+		private void OnSaveClicked()
+		{
+			SaveManager.Instance.SaveGame();
+		}
 
-    private void SaveCompleted() => SetStatus("Saved.");
+		private void OnLoadClicked()
+		{
+			SaveManager.Instance.LoadGame();
+		}
 
-    private void SaveFailed(string message) => SetStatus(message);
+		private void SaveCompleted() => SetStatus("Saved.");
 
-    private void LoadCompleted() => SetStatus("Loaded.");
+		private void SaveFailed(string message) => SetStatus(message);
 
-    private void LoadFailed(string message) => SetStatus(message);
+		private void LoadCompleted() => SetStatus("Loaded.");
 
-    private void SetStatus(string text)
-    {
-        if (statusText != null)
-            statusText.text = text;
-    }
+		private void LoadFailed(string message) => SetStatus(message);
 
-    private void OpenSettings()
-    {
-        menuBox.SetActive(false);
-        settingsPanel.SetActive(true);
-    }
+		private void SetStatus(string text)
+		{
+			if (statusText != null)
+				statusText.text = text;
+		}
 
-    private void CloseSettings()
-    {
-        settingsPanel.SetActive(false);
-        menuBox.SetActive(true);
-    }
+		private void OpenSettings()
+		{
+			menuBox.SetActive(false);
+			settingsPanel.SetActive(true);
+		}
+
+		private void CloseSettings()
+		{
+			settingsPanel.SetActive(false);
+			menuBox.SetActive(true);
+		}
+	}
 }

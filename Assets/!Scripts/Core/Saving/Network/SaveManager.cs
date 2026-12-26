@@ -3,192 +3,195 @@ using System.Collections.Generic;
 using FishNet.Object;
 using UnityEngine;
 
-using static ConditionalLogger;
-
-/// <summary>
-/// Сохранение и загрузка сессии на стороне Host. Лежит на отдельном объекте сцены.
-/// Хранит последнее известное состояние каждого слота, в том числе отключившегося игрока.
-/// </summary>
-public sealed class SaveManager : NetworkBehaviour
+namespace Game.Saving
 {
-    private readonly Dictionary<string, PlayerSaveAdapter> activePlayers =
-        new Dictionary<string, PlayerSaveAdapter>();
+	using static ConditionalLogger;
 
-    private readonly Dictionary<string, PlayerSaveData> lastKnownStates =
-        new Dictionary<string, PlayerSaveData>();
+	/// <summary>
+	/// Сохранение и загрузка сессии на стороне Host. Лежит на отдельном объекте сцены.
+	/// Хранит последнее известное состояние каждого слота, в том числе отключившегося игрока.
+	/// </summary>
+	public sealed class SaveManager : NetworkBehaviour
+	{
+		private readonly Dictionary<string, PlayerSaveAdapter> activePlayers =
+			new Dictionary<string, PlayerSaveAdapter>();
 
-    public static SaveManager Instance { get; private set; }
+		private readonly Dictionary<string, PlayerSaveData> lastKnownStates =
+			new Dictionary<string, PlayerSaveData>();
 
-    public event Action SaveCompleted;
-    public event Action<string> SaveFailed;
-    public event Action LoadCompleted;
-    public event Action<string> LoadFailed;
+		public static SaveManager Instance { get; private set; }
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this.gameObject);
-            return;
-        }
+		public event Action SaveCompleted;
+		public event Action<string> SaveFailed;
+		public event Action LoadCompleted;
+		public event Action<string> LoadFailed;
 
-        Instance = this;
-    }
+		private void Awake()
+		{
+			if (Instance != null && Instance != this)
+			{
+				Destroy(this.gameObject);
+				return;
+			}
 
-    private void OnDestroy()
-    {
-        if (Instance == this)
-            Instance = null;
-    }
+			Instance = this;
+		}
 
-    public override void OnStartServer()
-    {
-        base.OnStartServer();
+		private void OnDestroy()
+		{
+			if (Instance == this)
+				Instance = null;
+		}
 
-        // Новая серверная сессия: состояния прошлой сессии к ней не относятся.
-        lastKnownStates.Clear();
-    }
+		public override void OnStartServer()
+		{
+			base.OnStartServer();
 
-    public void SaveGame()
-    {
-        if (!IsServerInitialized)
-        {
-            ReportSaveFailure("Only Host can perform saves.");
-            return;
-        }
+			// Новая серверная сессия: состояния прошлой сессии к ней не относятся.
+			lastKnownStates.Clear();
+		}
 
-        var host = GetCurrentState(PlayerSlotIds.Host);
-        if (host == null)
-        {
-            ReportSaveFailure("No player data for Host.");
-            return;
-        }
+		public void SaveGame()
+		{
+			if (!IsServerInitialized)
+			{
+				ReportSaveFailure("Only Host can perform saves.");
+				return;
+			}
 
-        var data = new SessionSaveData
-        {
-            scenePath = gameObject.scene.path,
-            savedAtUtc = DateTime.UtcNow.ToString("O")
-        };
+			var host = GetCurrentState(PlayerSlotIds.Host);
+			if (host == null)
+			{
+				ReportSaveFailure("No player data for Host.");
+				return;
+			}
 
-        data.players.Add(host);
+			var data = new SessionSaveData
+			{
+				scenePath = gameObject.scene.path,
+				savedAtUtc = DateTime.UtcNow.ToString("O")
+			};
 
-        var guest = GetCurrentState(PlayerSlotIds.Guest);
-        if (guest != null)
-            data.players.Add(guest);
+			data.players.Add(host);
 
-        if (!SessionSaveValidator.TryValidate(data, out var error))
-        {
-            ReportSaveFailure(error);
-            return;
-        }
+			var guest = GetCurrentState(PlayerSlotIds.Guest);
+			if (guest != null)
+				data.players.Add(guest);
 
-        try
-        {
-            SaveSystem.Write(data);
-        }
-        catch (Exception exception)
-        {
-            ReportSaveFailure($"Save failed: {exception.Message}");
-            return;
-        }
+			if (!SessionSaveValidator.TryValidate(data, out var error))
+			{
+				ReportSaveFailure(error);
+				return;
+			}
 
-        SaveCompleted?.Invoke();
-    }
+			try
+			{
+				SaveSystem.Write(data);
+			}
+			catch (Exception exception)
+			{
+				ReportSaveFailure($"Save failed: {exception.Message}");
+				return;
+			}
 
-    public void LoadGame()
-    {
-        if (!IsServerInitialized)
-        {
-            ReportLoadFailure("Only Host can perform saves.");
-            return;
-        }
+			SaveCompleted?.Invoke();
+		}
 
-        if (!SaveSystem.TryLoad(out var data, out var error))
-        {
-            ReportLoadFailure(error);
-            return;
-        }
+		public void LoadGame()
+		{
+			if (!IsServerInitialized)
+			{
+				ReportLoadFailure("Only Host can perform saves.");
+				return;
+			}
 
-        if (data.scenePath != gameObject.scene.path)
-        {
-            ReportLoadFailure(
-                $"Save in scene '{data.scenePath}', '{gameObject.scene.path}' now opened.");
-            return;
-        }
+			if (!SaveSystem.TryLoad(out var data, out var error))
+			{
+				ReportLoadFailure(error);
+				return;
+			}
 
-        // Файл заменяет всю память о неактивных слотах: старые состояния не должны
-        // попасть в следующее сохранение. Активные игроки получат своё состояние ниже.
-        lastKnownStates.Clear();
+			if (data.scenePath != gameObject.scene.path)
+			{
+				ReportLoadFailure(
+					$"Save in scene '{data.scenePath}', '{gameObject.scene.path}' now opened.");
+				return;
+			}
 
-        foreach (var state in data.players)
-        {
-            lastKnownStates[state.playerId] = state;
+			// Файл заменяет всю память о неактивных слотах: старые состояния не должны
+			// попасть в следующее сохранение. Активные игроки получат своё состояние ниже.
+			lastKnownStates.Clear();
 
-            if (activePlayers.TryGetValue(state.playerId, out var player))
-                player.RestoreFromSave(state);
-        }
+			foreach (var state in data.players)
+			{
+				lastKnownStates[state.playerId] = state;
 
-        LoadCompleted?.Invoke();
-    }
+				if (activePlayers.TryGetValue(state.playerId, out var player))
+					player.RestoreFromSave(state);
+			}
 
-    /// <summary>
-    /// Вызывается адаптером в OnStartServer.
-    /// Возвращает false, если слот уже занят другим игроком: такой адаптер не сохраняется.
-    /// savedState — сохранённое состояние слота или null, если его нет.
-    /// </summary>
-    public bool TryRegisterPlayer(PlayerSaveAdapter player, out PlayerSaveData savedState)
-    {
-        savedState = null;
+			LoadCompleted?.Invoke();
+		}
 
-        if (activePlayers.ContainsKey(player.PlayerId))
-        {
-            ErrorLog("Player wasn't registered", player);
-            return false;
-        }
+		/// <summary>
+		/// Вызывается адаптером в OnStartServer.
+		/// Возвращает false, если слот уже занят другим игроком: такой адаптер не сохраняется.
+		/// savedState — сохранённое состояние слота или null, если его нет.
+		/// </summary>
+		public bool TryRegisterPlayer(PlayerSaveAdapter player, out PlayerSaveData savedState)
+		{
+			savedState = null;
 
-        activePlayers.Add(player.PlayerId, player);
-        lastKnownStates.TryGetValue(player.PlayerId, out savedState);
-        return true;
-    }
+			if (activePlayers.ContainsKey(player.PlayerId))
+			{
+				ErrorLog("Player wasn't registered", player);
+				return false;
+			}
 
-    /// <summary>
-    /// Вызывается адаптером в OnStopServer. Сохраняет финальное состояние слота в памяти.
-    /// </summary>
-    public void UnregisterPlayer(PlayerSaveAdapter player, PlayerSaveData finalState)
-    {
-        // Адаптер уже не владеет слотом (его место занял новый игрок).
-        // Его снимок устарел, поэтому не записываем ничего.
-        if (!activePlayers.TryGetValue(player.PlayerId, out var current) || current != player)
-        {
-            WarningLog(
-                $"[SaveManager] Sloth adapter '{player.PlayerId}' isn't owns the slot anymore.",
-                this);
-            return;
-        }
+			activePlayers.Add(player.PlayerId, player);
+			lastKnownStates.TryGetValue(player.PlayerId, out savedState);
+			return true;
+		}
 
-        activePlayers.Remove(player.PlayerId);
+		/// <summary>
+		/// Вызывается адаптером в OnStopServer. Сохраняет финальное состояние слота в памяти.
+		/// </summary>
+		public void UnregisterPlayer(PlayerSaveAdapter player, PlayerSaveData finalState)
+		{
+			// Адаптер уже не владеет слотом (его место занял новый игрок).
+			// Его снимок устарел, поэтому не записываем ничего.
+			if (!activePlayers.TryGetValue(player.PlayerId, out var current) || current != player)
+			{
+				WarningLog(
+					$"[SaveManager] Sloth adapter '{player.PlayerId}' isn't owns the slot anymore.",
+					this);
+				return;
+			}
 
-        if (finalState != null)
-            lastKnownStates[player.PlayerId] = finalState;
-    }
+			activePlayers.Remove(player.PlayerId);
 
-    private PlayerSaveData GetCurrentState(string playerId)
-    {
-        if (activePlayers.TryGetValue(playerId, out var player))
-            return player.Capture();
+			if (finalState != null)
+				lastKnownStates[player.PlayerId] = finalState;
+		}
 
-        return lastKnownStates.TryGetValue(playerId, out var lastState) ? lastState : null;
-    }
+		private PlayerSaveData GetCurrentState(string playerId)
+		{
+			if (activePlayers.TryGetValue(playerId, out var player))
+				return player.Capture();
 
-    private void ReportSaveFailure(string message)
-    {
-        ErrorLog($"[SaveManager] {message}", this);
-        SaveFailed?.Invoke(message);
-    }
+			return lastKnownStates.TryGetValue(playerId, out var lastState) ? lastState : null;
+		}
 
-    private void ReportLoadFailure(string message)
-    {
-        ErrorLog($"[SaveManager] {message}", this);
-        LoadFailed?.Invoke(message);
-    }
+		private void ReportSaveFailure(string message)
+		{
+			ErrorLog($"[SaveManager] {message}", this);
+			SaveFailed?.Invoke(message);
+		}
+
+		private void ReportLoadFailure(string message)
+		{
+			ErrorLog($"[SaveManager] {message}", this);
+			LoadFailed?.Invoke(message);
+		}
+	}
 }

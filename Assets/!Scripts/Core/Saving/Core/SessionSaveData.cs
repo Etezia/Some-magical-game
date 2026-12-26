@@ -1,22 +1,25 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[Serializable]
-public sealed class SessionSaveData
+namespace Game.Saving
 {
-    public const int CurrentVersion = 1;
+	[Serializable]
+	public sealed class SessionSaveData
+	{
+		public const int CurrentVersion = 1;
 
-    public int saveVersion = CurrentVersion;
-    public string scenePath;
-    public string savedAtUtc;
-    public List<PlayerSaveData> players = new List<PlayerSaveData>();
-}
+		public int saveVersion = CurrentVersion;
+		public string scenePath;
+		public string savedAtUtc;
+		public List<PlayerSaveData> players = new List<PlayerSaveData>();
+	}
 
-[Serializable]
-public sealed class PlayerSaveData
-{
-    public string playerId;
-    public Vector3 position;
-    public Quaternion rotation;
+	[Serializable]
+	public sealed class PlayerSaveData
+	{
+		public string playerId;
+		public Vector3 position;
+		public Quaternion rotation;
+	}
 }

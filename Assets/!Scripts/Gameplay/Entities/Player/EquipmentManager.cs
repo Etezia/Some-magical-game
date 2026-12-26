@@ -2,48 +2,51 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-using static ConditionalLogger;
-
-[RequireComponent(typeof(PlayerInput))]
-public class EquipmentManager : NetworkBehaviour
+namespace Game.Gameplay
 {
-	[field: SerializeReference] public Wand CurrWand { get; private set; }
+	using static ConditionalLogger;
 
-    private PlayerInput inputSystem;
-    private InputAction mainCastAction;
-
-	private void Awake()
+	[RequireComponent(typeof(PlayerInput))]
+	public class EquipmentManager : NetworkBehaviour
 	{
-		inputSystem = GetComponent<PlayerInput>();
+		[field: SerializeReference] public Wand CurrWand { get; private set; }
 
-		mainCastAction = inputSystem.actions.FindAction("Attack");
-		mainCastAction.performed += TryCastMainSpell;
+		private PlayerInput inputSystem;
+		private InputAction mainCastAction;
 
-		CheckForComponentReferences();
-	}
+		private void Awake()
+		{
+			inputSystem = GetComponent<PlayerInput>();
 
-	private void OnDestroy()
-	{
-		mainCastAction.performed -= TryCastMainSpell;
-	}
+			mainCastAction = inputSystem.actions.FindAction("Attack");
+			mainCastAction.performed += TryCastMainSpell;
 
-	public override void OnStartClient()
-	{
-		base.OnStartClient();
+			CheckForComponentReferences();
+		}
 
-		if (IsOwner)
-			enabled = true;
-	}
+		private void OnDestroy()
+		{
+			mainCastAction.performed -= TryCastMainSpell;
+		}
 
-	private void TryCastMainSpell(InputAction.CallbackContext context)
-	{
-		if (CurrWand)
-			CurrWand.CastMainSpell();
-	}
+		public override void OnStartClient()
+		{
+			base.OnStartClient();
 
-	private void CheckForComponentReferences()
-	{
-		if (mainCastAction == null)
-			MsgLog("No input action for main cast");
+			if (IsOwner)
+				enabled = true;
+		}
+
+		private void TryCastMainSpell(InputAction.CallbackContext context)
+		{
+			if (CurrWand)
+				CurrWand.CastMainSpell();
+		}
+
+		private void CheckForComponentReferences()
+		{
+			if (mainCastAction == null)
+				MsgLog("No input action for main cast");
+		}
 	}
 }

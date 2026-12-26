@@ -1,7 +1,10 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-public interface IWand : IEquipable
+namespace Game.Gameplay
 {
-	void CastMainSpell();
+	public interface IWand : IEquipable
+	{
+		void CastMainSpell();
+	}
 }

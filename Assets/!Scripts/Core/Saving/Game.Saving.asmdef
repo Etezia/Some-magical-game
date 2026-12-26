@@ -1,6 +1,11 @@
 {
-    "name": "CoopGame.Saving",
-    "references": [],
+    "name": "Game.Saving",
+    "rootNamespace": "",
+    "references": [
+        "GUID:eaff98b0333ffc94e99b0a6463d1f720",
+        "GUID:2ad1f77408b4d1747b56b1b4e976f566",
+        "GUID:7c88a4a7926ee5145ad2dfa06f454c67"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

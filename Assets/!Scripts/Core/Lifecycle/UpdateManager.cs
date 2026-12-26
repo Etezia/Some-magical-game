@@ -1,17 +1,20 @@
 ﻿using GenericExtensions;
 using UnityEngine;
 
+using Object = UnityEngine.Object;
+
 namespace ManagedLifecycle
 {
 	using static Time;
+	using static ConditionalLogger;
 
 	public class UpdateManager : MonoBehaviour
 	{
 		private static UpdateManager s_instance;
-		private static UpdateManager instance => 
-			s_instance != null ? s_instance : new GameObject().AddComponent<UpdateManager>();
+		private static UpdateManager Instance => 
+			s_instance != null ? s_instance : new GameObject("UpdateManager").AddComponent<UpdateManager>();
 
-		private readonly DenseSet<ITickable> tickables = new();
+		private readonly DenseSet<IBaseTickable> baseTickables = new();
 		private readonly DenseSet<ILateTickable> lateTickables = new();
 		private readonly DenseSet<IFixedTickable> fixedTickables = new();
 
@@ -30,90 +33,95 @@ namespace ManagedLifecycle
 
 		private void Update()
 		{
-			var count = tickables.Count;
+			var initCount = baseTickables.Count;
+			var dt = deltaTime;
 
-			for (var i = 0; i < count; i++)
-				tickables[i].Tick(deltaTime);
+			for (var i = 0; i < initCount; i++)
+				baseTickables[i].Tick(dt);
 		}
 
 		private void LateUpdate()
 		{
 			var count = lateTickables.Count;
+			var dt = deltaTime;
 
 			for (var i = 0; i < count; i++)
-				lateTickables[i].LateTick(deltaTime);
+				lateTickables[i].LateTick(dt);
 		}
 
 		private void FixedUpdate()
 		{
 			var count = fixedTickables.Count;
+			var fixedDt = fixedDeltaTime;
 
 			for (var i = 0; i < count; i++)
-				fixedTickables[i].FixedTick(fixedDeltaTime);
+				fixedTickables[i].FixedTick(fixedDt);
+		}
+
+		private void OnDestroy()
+		{
+			if (s_instance = this)
+				s_instance = null;
 		}
 
 		#region registration methods
 
 		public static bool Register(ITickable tickable)
 		{
-			if (instance.tickables.Contains(tickable))
-				return false;
+			var isRegistered = false;
 
-			instance.tickables.Add(tickable);
-			return true;
-		}
+			if (tickable is IBaseTickable obj)
+				isRegistered |= AddToCollection(Instance.baseTickables, obj);
 
-		public static bool Register(ILateTickable tickable)
-		{
-			if (instance.lateTickables.Contains(tickable))
-				return false;
+			if (tickable is ILateTickable objLate)
+				isRegistered |= AddToCollection(Instance.lateTickables, objLate);
 
-			instance.lateTickables.Add(tickable);
-			return true;
-		}
+			if (tickable is IFixedTickable objFixed)
+				isRegistered |= AddToCollection(Instance.fixedTickables, objFixed);
 
-		public static bool Register(IFixedTickable tickable)
-		{
-			if (instance.fixedTickables.Contains(tickable))
-				return false;
-
-			instance.fixedTickables.Add(tickable);
-			return true;
+			return isRegistered;
 		}
 
 		public static bool Unregister(ITickable tickable)
 		{
 			if (s_instance == null)
-				return true;
-
-			if (!instance.tickables.Contains(tickable))
 				return false;
 
-			instance.tickables.Remove(tickable);
+			var isRegistered = false;
+
+			if (tickable is IBaseTickable obj)
+				isRegistered |= RemoveFromCollection(Instance.baseTickables, obj);
+
+			if (tickable is ILateTickable objLate)
+				isRegistered |= RemoveFromCollection(Instance.lateTickables, objLate);
+
+			if (tickable is IFixedTickable objFixed)
+				isRegistered |= RemoveFromCollection(Instance.fixedTickables, objFixed);
+
+			return isRegistered;
+		}
+
+		private static bool AddToCollection<T>(DenseSet<T> collection, T obj)
+		{
+			if (collection.Contains(obj))
+			{
+				WarningLog($"Element {obj} already in collection {collection}");
+				return false;
+			}
+
+			collection.Add(obj);
 			return true;
 		}
 
-		public static bool Unregister(ILateTickable tickable)
+		private static bool RemoveFromCollection<T>(DenseSet<T> collection, T obj)
 		{
-			if (s_instance == null)
-				return true;
-
-			if (!instance.lateTickables.Contains(tickable))
+			if (!collection.Contains(obj))
+			{
+				WarningLog($"Element {obj} already not in collection {collection}");
 				return false;
+			}
 
-			instance.lateTickables.Remove(tickable);
-			return true;
-		}
-
-		public static bool Unregister(IFixedTickable tickable)
-		{
-			if (s_instance == null)
-				return true;
-
-			if (!instance.fixedTickables.Contains(tickable))
-				return false;
-
-			instance.fixedTickables.Remove(tickable);
+			collection.Remove(obj);
 			return true;
 		}
 

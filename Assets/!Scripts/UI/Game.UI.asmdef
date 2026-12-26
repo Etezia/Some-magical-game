@@ -1,0 +1,24 @@
+{
+    "name": "Game.UI",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7c88a4a7926ee5145ad2dfa06f454c67",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f",
+        "GUID:eaff98b0333ffc94e99b0a6463d1f720",
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "GUID:67eb8272367ce1a419c3894a60ae249e",
+        "GUID:68bd7fdb68ef2684e982e8a9825b18a5",
+        "GUID:2ad1f77408b4d1747b56b1b4e976f566",
+        "GUID:84651a3751eca9349aac36a66bba901b",
+        "GUID:955992b87d42bb84aaadc8ee2d8b00fc"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

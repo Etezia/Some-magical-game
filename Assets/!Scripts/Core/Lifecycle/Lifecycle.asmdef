@@ -1,0 +1,17 @@
+{
+    "name": "Lifecycle",
+    "rootNamespace": "",
+    "references": [
+        "Debugging",
+        "FuncLibraries"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

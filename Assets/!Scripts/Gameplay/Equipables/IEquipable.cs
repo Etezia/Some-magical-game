@@ -1,7 +1,10 @@
 ﻿using UnityEngine;
 
-public interface IEquipable
+namespace Game.Gameplay
 {
-    Transform HoldingPoint { get; }
-    EquipableItemType ItemType { get; }
+	public interface IEquipable
+	{
+		Transform HoldingPoint { get; }
+		EquipableItemType ItemType { get; }
+	}
 }

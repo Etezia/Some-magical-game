@@ -1,4 +1,7 @@
-﻿public enum EquipableItemType
+﻿namespace Game.Gameplay
 {
-	Wand
+	public enum EquipableItemType
+	{
+		Wand
+	}
 }

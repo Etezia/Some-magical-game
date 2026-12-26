@@ -1,8 +1,6 @@
 ﻿using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using static PlayerPrefsKeyManager;
+
+using static Game.SettingsManagement.PlayerPrefsKeyManager;
 
 public class GameMenuManager : MonoBehaviour
 {
