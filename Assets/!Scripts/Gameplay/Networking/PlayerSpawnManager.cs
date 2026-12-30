@@ -23,29 +23,21 @@ namespace Game.Gameplay
 
 		public override void OnSpawnServer(NetworkConnection connection)
 		{
-			SpawnPlayers();
+			SpawnPlayer(connection);
 		}
 
 		[Server]
-		public void SpawnPlayers()
+		private void SpawnPlayer(NetworkConnection connection)
 		{
-			if (playerPrefab == null)
-			{
-				MsgLog("Player prefab isn't assigned");
-				return;
-			}
-
-			if (isPlayersSpawned)
+			if (playerPrefab == null || spawnPoints.Count == 0)
 				return;
 
-			foreach (var client in ServerManager.Clients.Values)
-			{
-				var currObj = Instantiate(playerPrefab, spawnPoints[currSpawnId].position, spawnPoints[currSpawnId].rotation);
-				Spawn(currObj, client, gameObject.scene);
-				currSpawnId = ++currSpawnId % spawnPoints.Count;
-			}
+			var currSpawnPoint = spawnPoints[currSpawnId];
+			var currPlayer = Instantiate(playerPrefab, currSpawnPoint.position, currSpawnPoint.rotation);
 
-			isPlayersSpawned = true;
+			Spawn(currPlayer, connection, gameObject.scene);
+
+			currSpawnId = (currSpawnId + 1) % spawnPoints.Count;
 		}
 
 		private void CheckForComponentReferences()

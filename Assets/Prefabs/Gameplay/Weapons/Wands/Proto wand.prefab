@@ -184,7 +184,7 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 11
   <SpawnableCollectionId>k__BackingField: 0
-  <AssetPathHash>k__BackingField: 15884995506995874257
+  <AssetPathHash>k__BackingField: 6956263138157871537
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
