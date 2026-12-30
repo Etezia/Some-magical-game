@@ -1,7 +1,6 @@
 ﻿using GenericExtensions;
+using System.Collections.Generic;
 using UnityEngine;
-
-using Object = UnityEngine.Object;
 
 namespace ManagedLifecycle
 {
@@ -17,6 +16,14 @@ namespace ManagedLifecycle
 		private readonly DenseSet<IBaseTickable> baseTickables = new();
 		private readonly DenseSet<ILateTickable> lateTickables = new();
 		private readonly DenseSet<IFixedTickable> fixedTickables = new();
+
+		private readonly Dictionary<IBaseTickable, bool> baseTickablePendingChanges = new();
+		private readonly Dictionary<ILateTickable, bool> lateTickablePendingChanges = new();
+		private readonly Dictionary<IFixedTickable, bool> fixedTickablePendingChanges = new();
+
+		private static bool isBaseTickLoopProcessing = false;
+		private static bool isLateTickLoopProcessing = false;
+		private static bool isFixedTickLoopProcessing = false;
 
 		private void Awake()
 		{
@@ -35,70 +42,149 @@ namespace ManagedLifecycle
 		{
 			var initCount = baseTickables.Count;
 			var dt = deltaTime;
+			isBaseTickLoopProcessing = true;
 
 			for (var i = 0; i < initCount; i++)
-				baseTickables[i].Tick(dt);
+				try { baseTickables[i].Tick(dt); }
+				catch (System.Exception ex)
+				{ 
+					ErrorLog($"Update error at object: {baseTickables[i]}\n{ex}"); 
+				}
+
+			foreach (var change in baseTickablePendingChanges)
+				PendChanges(baseTickables, change.Key, change.Value);
+			baseTickablePendingChanges.Clear();
+
+			isBaseTickLoopProcessing = false;
 		}
 
 		private void LateUpdate()
 		{
-			var count = lateTickables.Count;
+			var initCount = lateTickables.Count;
 			var dt = deltaTime;
+			isLateTickLoopProcessing = true;
 
-			for (var i = 0; i < count; i++)
-				lateTickables[i].LateTick(dt);
+			for (var i = 0; i < initCount; i++)
+				try { lateTickables[i].LateTick(dt); }
+				catch (System.Exception ex)
+				{ 
+					ErrorLog($"LateUpdate error at object: {lateTickables[i]}\n{ex}"); 
+				}
+
+			foreach (var change in lateTickablePendingChanges)
+				PendChanges(lateTickables, change.Key, change.Value);
+			lateTickablePendingChanges.Clear();
+
+			isLateTickLoopProcessing = false;
 		}
 
 		private void FixedUpdate()
 		{
-			var count = fixedTickables.Count;
+			var initCount = fixedTickables.Count;
 			var fixedDt = fixedDeltaTime;
+			isFixedTickLoopProcessing = true;
 
-			for (var i = 0; i < count; i++)
-				fixedTickables[i].FixedTick(fixedDt);
+			for (var i = 0; i < initCount; i++)
+				try { fixedTickables[i].FixedTick(fixedDt); }
+				catch (System.Exception ex) 
+				{ 
+					ErrorLog($"FixedUpdate error at object: {fixedTickables[i]}\n{ex}"); 
+				}
+
+			foreach (var change in fixedTickablePendingChanges)
+				PendChanges(fixedTickables, change.Key, change.Value);
+			fixedTickablePendingChanges.Clear();
+
+			isFixedTickLoopProcessing = false;
 		}
 
 		private void OnDestroy()
 		{
-			if (s_instance = this)
+			if (s_instance == this)
 				s_instance = null;
 		}
 
 		#region registration methods
 
-		public static bool Register(ITickable tickable)
+		private static void PendChanges<T>(DenseSet<T> collection, T obj, bool resCondition)
 		{
-			var isRegistered = false;
-
-			if (tickable is IBaseTickable obj)
-				isRegistered |= AddToCollection(Instance.baseTickables, obj);
-
-			if (tickable is ILateTickable objLate)
-				isRegistered |= AddToCollection(Instance.lateTickables, objLate);
-
-			if (tickable is IFixedTickable objFixed)
-				isRegistered |= AddToCollection(Instance.fixedTickables, objFixed);
-
-			return isRegistered;
+			if (resCondition)
+				AddToCollection(collection, obj);
+			else
+				RemoveFromCollection(collection, obj);
 		}
 
-		public static bool Unregister(ITickable tickable)
+		public static void Register(ITickable tickable)
 		{
-			if (s_instance == null)
-				return false;
-
-			var isRegistered = false;
+			var instance = Instance;
 
 			if (tickable is IBaseTickable obj)
-				isRegistered |= RemoveFromCollection(Instance.baseTickables, obj);
+			{
+				var pendingChanges = instance.baseTickablePendingChanges;
+
+				if (isBaseTickLoopProcessing)
+					pendingChanges[obj] = true;
+				else
+					AddToCollection(instance.baseTickables, obj);
+			}
 
 			if (tickable is ILateTickable objLate)
-				isRegistered |= RemoveFromCollection(Instance.lateTickables, objLate);
+			{
+				var pendingChanges = instance.lateTickablePendingChanges;
+
+				if (isLateTickLoopProcessing)
+					pendingChanges[objLate] = true;
+				else
+					AddToCollection(instance.lateTickables, objLate);
+			}
 
 			if (tickable is IFixedTickable objFixed)
-				isRegistered |= RemoveFromCollection(Instance.fixedTickables, objFixed);
+			{
+				var pendingChanges = instance.fixedTickablePendingChanges;
 
-			return isRegistered;
+				if (isFixedTickLoopProcessing)
+					pendingChanges[objFixed] = true;
+				else
+					AddToCollection(instance.fixedTickables, objFixed);
+			}
+		}
+
+		public static void Unregister(ITickable tickable)
+		{
+			if (s_instance == null)
+				return;
+
+			var instance = Instance;
+
+			if (tickable is IBaseTickable obj)
+			{
+				var pendingChanges = instance.baseTickablePendingChanges;
+
+				if (isBaseTickLoopProcessing)
+					pendingChanges[obj] = false;
+				else
+					RemoveFromCollection(instance.baseTickables, obj);
+			}
+
+			if (tickable is ILateTickable objLate)
+			{
+				var pendingChanges = instance.lateTickablePendingChanges;
+
+				if (isLateTickLoopProcessing)
+					pendingChanges[objLate] = false;
+				else
+					RemoveFromCollection(instance.lateTickables, objLate);
+			}
+
+			if (tickable is IFixedTickable objFixed)
+			{
+				var pendingChanges = instance.fixedTickablePendingChanges;
+
+				if (isFixedTickLoopProcessing)
+					pendingChanges[objFixed] = false;
+				else
+					RemoveFromCollection(instance.fixedTickables, objFixed);
+			}
 		}
 
 		private static bool AddToCollection<T>(DenseSet<T> collection, T obj)

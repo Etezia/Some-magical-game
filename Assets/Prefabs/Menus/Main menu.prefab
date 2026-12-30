@@ -6399,7 +6399,7 @@ MonoBehaviour:
   exitGameButton: {fileID: 7540349050785292812}
   nextTrackButton: {fileID: 0}
   musicVolumeSlider: {fileID: 3128285664737046524}
-  mainLobbySceneName: SampleScene
+  mainLobbySceneName: Lobby
 --- !u!1 &5955163450238058286
 GameObject:
   m_ObjectHideFlags: 0

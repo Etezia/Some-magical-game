@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Lobby.unity
+    guid: 3e79cf0e6ecff6a4aa858a85ec8cd30a
+  - enabled: 1
+    path: Assets/Scenes/Level1.unity
+    guid: b081019257bdb8f4eafd67d423803778
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: a848d3fc94a4587439eaa7d3302d59c2, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 45499878acf9dfc44bebd7431fd38617, type: 3}

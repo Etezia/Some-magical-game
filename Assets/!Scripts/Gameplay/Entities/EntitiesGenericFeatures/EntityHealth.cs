@@ -11,7 +11,7 @@ namespace Game.Gameplay
 	{
 		[SerializeField] private EntityHealthData healthData;
 
-		private readonly SyncVar<EntityHealthModel> healthModel;
+		private readonly SyncVar<EntityHealthModel> healthModel = new(new EntityHealthModel());
 
 		public EntityType Type => healthData.EntityType;
 		public float MaxHealth => healthData.MaxHealth;

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1035001614141504718}
   - component: {fileID: 5088133301044114859}
   - component: {fileID: 5308045822644635575}
+  - component: {fileID: 5735448641008666163}
   - component: {fileID: 7090505269528429810}
   m_Layer: 0
   m_Name: Proto wand
@@ -131,12 +132,26 @@ MonoBehaviour:
   _componentIndexCache: 0
   _addedNetworkObject: {fileID: 7090505269528429810}
   _networkObjectCache: {fileID: 7090505269528429810}
+  wandData: {fileID: 11400000, guid: 4e3742523d8e169499d6426e707e3248, type: 2}
   <ItemType>k__BackingField: 0
   <HoldingPoint>k__BackingField: {fileID: 6827393390849973452}
-  wandData: {fileID: 11400000, guid: 4e3742523d8e169499d6426e707e3248, type: 2}
+--- !u!114 &5735448641008666163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708023200061488777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28f9c21a0afabdf4faa09a0b1acc99bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::ProjectileCaster
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7090505269528429810}
+  _networkObjectCache: {fileID: 0}
+  projCasterData: {fileID: 11400000, guid: ed35528b3cf41c04689c895a8a634ef6, type: 2}
   projectileSpawnPoint: {fileID: 7853342432689228258}
-  projectile: {fileID: 8868345204779668760, guid: d3c7ec8b7dc6a0749a359f58db128131, type: 3}
-  projectileLaunchForce: 25
 --- !u!114 &7090505269528429810
 MonoBehaviour:
   m_ObjectHideFlags: 0

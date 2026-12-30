@@ -9,7 +9,7 @@ namespace Game.Gameplay
 	[RequireComponent(typeof(PlayerInput))]
 	public class EquipmentManager : NetworkBehaviour
 	{
-		[field: SerializeReference] public Wand CurrWand { get; private set; }
+		[field: SerializeReference] public WandBase CurrWand { get; private set; }
 
 		private PlayerInput inputSystem;
 		private InputAction mainCastAction;
@@ -32,14 +32,14 @@ namespace Game.Gameplay
 		public override void OnStartClient()
 		{
 			base.OnStartClient();
-
+			
 			if (IsOwner)
 				enabled = true;
 		}
 
 		private void TryCastMainSpell(InputAction.CallbackContext context)
 		{
-			if (CurrWand)
+			if (CurrWand != null)
 				CurrWand.CastMainSpell();
 		}
 
