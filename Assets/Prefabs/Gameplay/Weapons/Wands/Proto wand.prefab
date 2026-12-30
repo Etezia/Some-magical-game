@@ -133,7 +133,26 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 7090505269528429810}
   <ItemType>k__BackingField: 0
   <HoldingPoint>k__BackingField: {fileID: 6827393390849973452}
+<<<<<<< Updated upstream:Assets/Prefabs/Weapons/Wands/Proto wand.prefab
   wandData: {fileID: 11400000, guid: 4e3742523d8e169499d6426e707e3248, type: 2}
+=======
+--- !u!114 &5735448641008666163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708023200061488777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28f9c21a0afabdf4faa09a0b1acc99bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::ProjectileCaster
+  _componentIndexCache: 1
+  _addedNetworkObject: {fileID: 7090505269528429810}
+  _networkObjectCache: {fileID: 7090505269528429810}
+  projCasterData: {fileID: 11400000, guid: ed35528b3cf41c04689c895a8a634ef6, type: 2}
+>>>>>>> Stashed changes:Assets/Prefabs/Gameplay/Weapons/Wands/Proto wand.prefab
   projectileSpawnPoint: {fileID: 7853342432689228258}
   projectile: {fileID: 8868345204779668760, guid: d3c7ec8b7dc6a0749a359f58db128131, type: 3}
   projectileLaunchForce: 25
@@ -169,7 +188,7 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 11
   <SpawnableCollectionId>k__BackingField: 0
-  <AssetPathHash>k__BackingField: 15884995506995874257
+  <AssetPathHash>k__BackingField: 6956263138157871537
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
@@ -184,6 +203,7 @@ MonoBehaviour:
   <PredictedOwner>k__BackingField: {fileID: 0}
   NetworkBehaviours:
   - {fileID: 5308045822644635575}
+  - {fileID: 5735448641008666163}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -194,7 +214,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584046169077889790
+  _initializedTimestamp: -8584029461391246472
 --- !u!1 &2065415505207013730
 GameObject:
   m_ObjectHideFlags: 0
