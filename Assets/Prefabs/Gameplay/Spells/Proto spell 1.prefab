@@ -175,7 +175,15 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 3
   <SpawnableCollectionId>k__BackingField: 0
+<<<<<<<< HEAD:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
   <AssetPathHash>k__BackingField: 5498398262250708986
+========
+<<<<<<<< Updated upstream:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
+  <AssetPathHash>k__BackingField: 5551132681668230618
+========
+  <AssetPathHash>k__BackingField: 625542469236986074
+>>>>>>>> Stashed changes:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
+>>>>>>>> multiplayer-dev:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
@@ -201,7 +209,15 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
+<<<<<<<< HEAD:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
   _initializedTimestamp: -8584029522679927885
+========
+<<<<<<<< Updated upstream:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
+  _initializedTimestamp: -8584046169077889790
+========
+  _initializedTimestamp: -8584029461391246472
+>>>>>>>> Stashed changes:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
+>>>>>>>> multiplayer-dev:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
 --- !u!114 &7412708455024615727
 MonoBehaviour:
   m_ObjectHideFlags: 0
