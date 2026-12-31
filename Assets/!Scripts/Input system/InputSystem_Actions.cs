@@ -201,15 +201,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""SelectHotbarSlot6"",
-                    ""type"": ""Button"",
-                    ""id"": ""d759a7ba-14e2-478f-aa27-2d1e2836e231"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
                     ""name"": ""DeselectHotbatSlot"",
                     ""type"": ""Button"",
                     ""id"": ""a7407bc2-90a9-4ef2-ab20-3e50549480e4"",
@@ -240,6 +231,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""name"": ""DebugAction"",
                     ""type"": ""Button"",
                     ""id"": ""c7fc38a0-3ed0-4fae-80be-f0a759b50fc5"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Pickup"",
+                    ""type"": ""Button"",
+                    ""id"": ""34b2f77a-fdaa-4ee1-88ce-d8c691d6fe12"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -425,17 +425,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
-                    ""id"": ""70370e9c-a89d-4fa0-9899-26237b6e36b4"",
-                    ""path"": ""<Keyboard>/6"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""SelectHotbarSlot6"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
                     ""id"": ""df9f94ff-906e-42dd-8080-2ebee431d0ff"",
                     ""path"": ""<Keyboard>/h"",
                     ""interactions"": """",
@@ -475,6 +464,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""DebugAction"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a7b7063b-6a30-438c-bf72-c5b60d85b8c9"",
+                    ""path"": ""<Keyboard>/f"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Pickup"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -606,11 +606,11 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_SelectHotbarSlot3 = m_Player.FindAction("SelectHotbarSlot3", throwIfNotFound: true);
         m_Player_SelectHotbarSlot4 = m_Player.FindAction("SelectHotbarSlot4", throwIfNotFound: true);
         m_Player_SelectHotbarSlot5 = m_Player.FindAction("SelectHotbarSlot5", throwIfNotFound: true);
-        m_Player_SelectHotbarSlot6 = m_Player.FindAction("SelectHotbarSlot6", throwIfNotFound: true);
         m_Player_DeselectHotbatSlot = m_Player.FindAction("DeselectHotbatSlot", throwIfNotFound: true);
         m_Player_RotateCamera = m_Player.FindAction("RotateCamera", throwIfNotFound: true);
         m_Player_ToggleMenu = m_Player.FindAction("Toggle Menu", throwIfNotFound: true);
         m_Player_DebugAction = m_Player.FindAction("DebugAction", throwIfNotFound: true);
+        m_Player_Pickup = m_Player.FindAction("Pickup", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Pause = m_UI.FindAction("Pause", throwIfNotFound: true);
@@ -708,11 +708,11 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_SelectHotbarSlot3;
     private readonly InputAction m_Player_SelectHotbarSlot4;
     private readonly InputAction m_Player_SelectHotbarSlot5;
-    private readonly InputAction m_Player_SelectHotbarSlot6;
     private readonly InputAction m_Player_DeselectHotbatSlot;
     private readonly InputAction m_Player_RotateCamera;
     private readonly InputAction m_Player_ToggleMenu;
     private readonly InputAction m_Player_DebugAction;
+    private readonly InputAction m_Player_Pickup;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -773,10 +773,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @SelectHotbarSlot5 => m_Wrapper.m_Player_SelectHotbarSlot5;
         /// <summary>
-        /// Provides access to the underlying input action "Player/SelectHotbarSlot6".
-        /// </summary>
-        public InputAction @SelectHotbarSlot6 => m_Wrapper.m_Player_SelectHotbarSlot6;
-        /// <summary>
         /// Provides access to the underlying input action "Player/DeselectHotbatSlot".
         /// </summary>
         public InputAction @DeselectHotbatSlot => m_Wrapper.m_Player_DeselectHotbatSlot;
@@ -792,6 +788,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/DebugAction".
         /// </summary>
         public InputAction @DebugAction => m_Wrapper.m_Player_DebugAction;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Pickup".
+        /// </summary>
+        public InputAction @Pickup => m_Wrapper.m_Player_Pickup;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -854,9 +854,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @SelectHotbarSlot5.started += instance.OnSelectHotbarSlot5;
             @SelectHotbarSlot5.performed += instance.OnSelectHotbarSlot5;
             @SelectHotbarSlot5.canceled += instance.OnSelectHotbarSlot5;
-            @SelectHotbarSlot6.started += instance.OnSelectHotbarSlot6;
-            @SelectHotbarSlot6.performed += instance.OnSelectHotbarSlot6;
-            @SelectHotbarSlot6.canceled += instance.OnSelectHotbarSlot6;
             @DeselectHotbatSlot.started += instance.OnDeselectHotbatSlot;
             @DeselectHotbatSlot.performed += instance.OnDeselectHotbatSlot;
             @DeselectHotbatSlot.canceled += instance.OnDeselectHotbatSlot;
@@ -869,6 +866,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @DebugAction.started += instance.OnDebugAction;
             @DebugAction.performed += instance.OnDebugAction;
             @DebugAction.canceled += instance.OnDebugAction;
+            @Pickup.started += instance.OnPickup;
+            @Pickup.performed += instance.OnPickup;
+            @Pickup.canceled += instance.OnPickup;
         }
 
         /// <summary>
@@ -916,9 +916,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @SelectHotbarSlot5.started -= instance.OnSelectHotbarSlot5;
             @SelectHotbarSlot5.performed -= instance.OnSelectHotbarSlot5;
             @SelectHotbarSlot5.canceled -= instance.OnSelectHotbarSlot5;
-            @SelectHotbarSlot6.started -= instance.OnSelectHotbarSlot6;
-            @SelectHotbarSlot6.performed -= instance.OnSelectHotbarSlot6;
-            @SelectHotbarSlot6.canceled -= instance.OnSelectHotbarSlot6;
             @DeselectHotbatSlot.started -= instance.OnDeselectHotbatSlot;
             @DeselectHotbatSlot.performed -= instance.OnDeselectHotbatSlot;
             @DeselectHotbatSlot.canceled -= instance.OnDeselectHotbatSlot;
@@ -931,6 +928,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @DebugAction.started -= instance.OnDebugAction;
             @DebugAction.performed -= instance.OnDebugAction;
             @DebugAction.canceled -= instance.OnDebugAction;
+            @Pickup.started -= instance.OnPickup;
+            @Pickup.performed -= instance.OnPickup;
+            @Pickup.canceled -= instance.OnPickup;
         }
 
         /// <summary>
@@ -1228,13 +1228,6 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSelectHotbarSlot5(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "SelectHotbarSlot6" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelectHotbarSlot6(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "DeselectHotbatSlot" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -1262,6 +1255,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDebugAction(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Pickup" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPickup(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

@@ -115,15 +115,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SelectHotbarSlot6",
-                    "type": "Button",
-                    "id": "d759a7ba-14e2-478f-aa27-2d1e2836e231",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "DeselectHotbatSlot",
                     "type": "Button",
                     "id": "a7407bc2-90a9-4ef2-ab20-3e50549480e4",
@@ -154,6 +145,15 @@
                     "name": "DebugAction",
                     "type": "Button",
                     "id": "c7fc38a0-3ed0-4fae-80be-f0a759b50fc5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pickup",
+                    "type": "Button",
+                    "id": "34b2f77a-fdaa-4ee1-88ce-d8c691d6fe12",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -339,17 +339,6 @@
                 },
                 {
                     "name": "",
-                    "id": "70370e9c-a89d-4fa0-9899-26237b6e36b4",
-                    "path": "<Keyboard>/6",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "SelectHotbarSlot6",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "df9f94ff-906e-42dd-8080-2ebee431d0ff",
                     "path": "<Keyboard>/h",
                     "interactions": "",
@@ -389,6 +378,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "DebugAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a7b7063b-6a30-438c-bf72-c5b60d85b8c9",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Pickup",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

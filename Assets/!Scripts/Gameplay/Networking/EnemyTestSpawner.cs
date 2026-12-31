@@ -2,24 +2,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class EnemyTestSpawner : NetworkBehaviour
+namespace Game.Gameplay
 {
-    [SerializeField] private GameObject enemy;
-	[SerializeField] private List<Transform> spawnPoints;
-
-	private bool isSpawned = false;
-
-	private void OnTriggerEnter(Collider other)
+	public class EnemyTestSpawner : NetworkBehaviour
 	{
-		if (!isSpawned && other is CharacterController)
-		{
-			for (var i = 0; i < spawnPoints.Count; i++)
-			{
-				var currEnemy = Instantiate(enemy, spawnPoints[i].position, Quaternion.identity);
-				Spawn(currEnemy);
-			}
+		[SerializeField] private GameObject enemy;
+		[SerializeField] private List<Transform> spawnPoints;
 
-			isSpawned = true;
+		private bool isSpawned = false;
+
+		private void OnTriggerEnter(Collider other)
+		{
+			if (!isSpawned && other is CharacterController)
+			{
+				for (var i = 0; i < spawnPoints.Count; i++)
+				{
+					var currEnemy = Instantiate(enemy, spawnPoints[i].position, Quaternion.identity);
+					Spawn(currEnemy);
+				}
+
+				isSpawned = true;
+			}
 		}
 	}
 }

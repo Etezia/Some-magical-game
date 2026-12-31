@@ -2,37 +2,40 @@
 using Game.Gameplay;
 using UnityEngine;
 
-[RequireComponent(typeof(WandBase))]
-public class ProjectileCaster : NetworkBehaviour
+namespace Game.Gameplay
 {
-	[SerializeField] private ProjectileCasterData projCasterData;
-	[SerializeField] private Transform projectileSpawnPoint;
-
-	private WandBase wand;
-
-	private void Awake()
+	[RequireComponent(typeof(WandBase))]
+	public class ProjectileCaster : NetworkBehaviour
 	{
-		wand = GetComponent<WandBase>();
-	}
+		[SerializeField] private ProjectileCasterData projCasterData;
+		[SerializeField] private Transform projectileSpawnPoint;
 
-	private void OnEnable()
-	{
-		wand.SpellCasted += OnSpellCasted;
-	}
+		private WandBase wand;
 
-	private void OnDisable()
-	{
-		wand.SpellCasted -= OnSpellCasted;
-	}
+		private void Awake()
+		{
+			wand = GetComponent<WandBase>();
+		}
 
-	private void OnSpellCasted() => LaunchProjectile();
+		private void OnEnable()
+		{
+			wand.SpellCasted += OnSpellCasted;
+		}
 
-	[ServerRpc(RequireOwnership = true)]
-	public void LaunchProjectile()
-	{
-		var currProjectile = Instantiate(projCasterData.projectile, projectileSpawnPoint.position, projectileSpawnPoint.rotation);
-		Spawn(currProjectile.NetworkObject);
+		private void OnDisable()
+		{
+			wand.SpellCasted -= OnSpellCasted;
+		}
 
-		currProjectile.RB.AddForce(currProjectile.transform.forward * projCasterData.projectileLaunchForce, ForceMode.VelocityChange);
+		private void OnSpellCasted() => LaunchProjectile();
+
+		[ServerRpc(RequireOwnership = true)]
+		public void LaunchProjectile()
+		{
+			var currProjectile = Instantiate(projCasterData.projectile, projectileSpawnPoint.position, projectileSpawnPoint.rotation);
+			Spawn(currProjectile.NetworkObject);
+
+			currProjectile.RB.AddForce(currProjectile.transform.forward * projCasterData.projectileLaunchForce, ForceMode.VelocityChange);
+		}
 	}
 }

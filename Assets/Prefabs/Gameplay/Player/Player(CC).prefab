@@ -195,6 +195,8 @@ GameObject:
   - component: {fileID: 2231241902281873291}
   - component: {fileID: 1005008692699995894}
   - component: {fileID: 6273360113636056838}
+  - component: {fileID: 6594639129207479660}
+  - component: {fileID: 4645105874502136640}
   m_Layer: 0
   m_Name: Camera manipulator
   m_TagString: MainCamera
@@ -289,6 +291,58 @@ MonoBehaviour:
     X: 0
     Y: 0
     Z: 0
+--- !u!114 &6594639129207479660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969294965852875908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
+  m_Actions: {fileID: -944628639613478452, guid: 45499878acf9dfc44bebd7431fd38617, type: 3}
+  m_NotificationBehavior: 0
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: 
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &4645105874502136640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969294965852875908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc25e50bd58622041a55d8b6c09c6220, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.PlayerInteractor
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8564723833766383635}
+  _networkObjectCache: {fileID: 0}
+  maxInteractionDistance: 10
+  raycastableLayers:
+    serializedVersion: 2
+    m_Bits: 457
+  interactableLayers:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!1 &1241971455088037293
 GameObject:
   m_ObjectHideFlags: 0
@@ -1824,7 +1878,7 @@ GameObject:
   - component: {fileID: 4946379677526395949}
   - component: {fileID: 8808742793503545221}
   - component: {fileID: 600769833330042041}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
