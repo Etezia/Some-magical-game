@@ -1,12 +1,12 @@
 ﻿using FishNet;
 using FishNet.Managing.Scened;
 using FishNet.Object;
-using FishNet.Transporting;
+using ManagedLifecycle;
 using UnityEngine;
 
 namespace Game.Gameplay
 {
-	public class PlayerDepartureZone : NetworkBehaviour
+	public class PlayerDepartureZone : NetworkBehaviour, IBaseTickable
 	{
 		[SerializeField] private Vector3 departureZoneSize;
 		[SerializeField] private LayerMask playerLayer;
@@ -17,7 +17,17 @@ namespace Game.Gameplay
 			
 		}
 
-		private void Update()
+		private void OnEnable()
+		{
+			UpdateManager.Register(this);
+		}
+
+		private void OnDisable()
+		{
+			UpdateManager.Unregister(this);
+		}
+
+		public void Tick(float dt)
 		{
 			var colliders = Physics.OverlapBox(transform.position, departureZoneSize / 2, Quaternion.identity, playerLayer);
 			var collidersCount = colliders.Length;

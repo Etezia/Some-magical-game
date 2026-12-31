@@ -124,24 +124,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SelectHotbarSlot7",
-                    "type": "Button",
-                    "id": "bcadc9b3-a016-4ba4-91a4-f9ec67f7f245",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "SelectHotbarSlot8",
-                    "type": "Button",
-                    "id": "fa9d5b11-98ab-41c1-bd37-da58ec4b108e",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "DeselectHotbatSlot",
                     "type": "Button",
                     "id": "a7407bc2-90a9-4ef2-ab20-3e50549480e4",
@@ -163,6 +145,15 @@
                     "name": "Toggle Menu",
                     "type": "Button",
                     "id": "ca088121-f0dd-4c47-9da6-635fdcb8c7a3",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DebugAction",
+                    "type": "Button",
+                    "id": "c7fc38a0-3ed0-4fae-80be-f0a759b50fc5",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -359,28 +350,6 @@
                 },
                 {
                     "name": "",
-                    "id": "97249910-cc2f-4d4c-a289-1b78087c91b9",
-                    "path": "<Keyboard>/7",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "SelectHotbarSlot7",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "57649ac0-70a1-4bb8-9037-cd3ce4c5062a",
-                    "path": "<Keyboard>/8",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "SelectHotbarSlot8",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "df9f94ff-906e-42dd-8080-2ebee431d0ff",
                     "path": "<Keyboard>/h",
                     "interactions": "",
@@ -407,8 +376,19 @@
                     "path": "<Keyboard>/escape",
                     "interactions": "",
                     "processors": "",
-                    "groups": "",
+                    "groups": ";Keyboard&Mouse",
                     "action": "Toggle Menu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "98810a4c-e982-4876-befd-6a3167199f69",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "DebugAction",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
