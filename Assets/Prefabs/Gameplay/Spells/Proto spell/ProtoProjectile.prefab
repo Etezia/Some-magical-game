@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3571595680476131739
+--- !u!1 &2472978250627709219
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,51 +8,51 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2324491088453515649}
-  - component: {fileID: 9018574325810088454}
-  - component: {fileID: 3183175746031371340}
-  - component: {fileID: 8145983436082782875}
-  - component: {fileID: 4411517571148959878}
-  - component: {fileID: 2769957204722081173}
-  - component: {fileID: 7412708455024615727}
-  - component: {fileID: 8868345204779668760}
+  - component: {fileID: 1325295478003320838}
+  - component: {fileID: 65575018006429310}
+  - component: {fileID: 1663299792201466181}
+  - component: {fileID: 8235005850213237833}
+  - component: {fileID: 2864397963955483409}
+  - component: {fileID: 1613555453330752939}
+  - component: {fileID: 7016046925616301312}
+  - component: {fileID: 3027302581327362718}
   m_Layer: 0
-  m_Name: Proto spell 1
+  m_Name: ProtoProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2324491088453515649
+--- !u!4 &1325295478003320838
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &9018574325810088454
+--- !u!33 &65575018006429310
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &3183175746031371340
+--- !u!23 &1663299792201466181
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -95,13 +95,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &8145983436082782875
+--- !u!135 &8235005850213237833
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -116,15 +116,15 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &4411517571148959878
+--- !u!54 &2864397963955483409
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   serializedVersion: 5
-  m_Mass: 5
+  m_Mass: 2
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -140,16 +140,16 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 1
+  m_Interpolate: 0
   m_Constraints: 0
-  m_CollisionDetection: 2
---- !u!114 &2769957204722081173
+  m_CollisionDetection: 0
+--- !u!114 &1613555453330752939
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 26b716c41e9b56b4baafaf13a523ba2e, type: 3}
@@ -173,32 +173,22 @@ MonoBehaviour:
   _spectatorInterpolation: 2
   _enableTeleport: 0
   _teleportThreshold: 1
-  <PrefabId>k__BackingField: 3
+  <PrefabId>k__BackingField: 65535
   <SpawnableCollectionId>k__BackingField: 0
-<<<<<<<< HEAD:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
-  <AssetPathHash>k__BackingField: 5498398262250708986
-========
-<<<<<<<< Updated upstream:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
-  <AssetPathHash>k__BackingField: 5551132681668230618
-========
-  <AssetPathHash>k__BackingField: 625542469236986074
->>>>>>>> Stashed changes:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
->>>>>>>> multiplayer-dev:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
+  <AssetPathHash>k__BackingField: 3454219279836757578
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 1}
-    Scale: {x: 0.08, y: 0.08, z: 0.08}
-    IsValid: 1
+    Rotation: {x: 0, y: 0, z: 0, w: 0}
+    Scale: {x: 0, y: 0, z: 0}
+    IsValid: 0
   <IsNested>k__BackingField: 0
   WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 0
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours:
-  - {fileID: 7412708455024615727}
-  - {fileID: 8868345204779668760}
+  NetworkBehaviours: []
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -209,31 +199,23 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-<<<<<<<< HEAD:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
-  _initializedTimestamp: -8584029522679927885
-========
-<<<<<<<< Updated upstream:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
-  _initializedTimestamp: -8584046169077889790
-========
-  _initializedTimestamp: -8584029461391246472
->>>>>>>> Stashed changes:Assets/Prefabs/Gameplay/Spells/Proto spell/Proto spell 1.prefab
->>>>>>>> multiplayer-dev:Assets/Prefabs/Gameplay/Spells/Proto spell 1.prefab
---- !u!114 &7412708455024615727
+  _initializedTimestamp: 0
+--- !u!114 &7016046925616301312
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a2836e36774ca1c4bbbee976e17b649c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FishNet.Runtime::FishNet.Component.Transforming.NetworkTransform
-  _componentIndexCache: 0
-  _addedNetworkObject: {fileID: 2769957204722081173}
-  _networkObjectCache: {fileID: 2769957204722081173}
-  _componentConfiguration: 2
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 1613555453330752939}
+  _networkObjectCache: {fileID: 0}
+  _componentConfiguration: 0
   _synchronizeParent: 0
   _packing:
     Position: 1
@@ -265,20 +247,20 @@ MonoBehaviour:
     X: 0
     Y: 0
     Z: 0
---- !u!114 &8868345204779668760
+--- !u!114 &3027302581327362718
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3571595680476131739}
+  m_GameObject: {fileID: 2472978250627709219}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0565a5062798b439d10ac375df7275, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Projectile
-  _componentIndexCache: 1
-  _addedNetworkObject: {fileID: 2769957204722081173}
-  _networkObjectCache: {fileID: 2769957204722081173}
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Projectile
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 1613555453330752939}
+  _networkObjectCache: {fileID: 0}
   damage: 40
   lifetime: 10

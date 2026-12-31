@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 432df357c64a24b45a21443efcfc89f9, type: 3}
   m_Name: ProtoProjectileData
   m_EditorClassIdentifier: Game.Gameplay::ProjectileCasterData
-  <projectile>k__BackingField: {fileID: 8868345204779668760, guid: d3c7ec8b7dc6a0749a359f58db128131, type: 3}
+  <projectile>k__BackingField: {fileID: 3027302581327362718, guid: 3ed5537ffb2daaf4fb0a7ad40aac8cdf, type: 3}
   <projectileLaunchForce>k__BackingField: 25
